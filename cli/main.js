@@ -1,3 +1,4 @@
+// Copyright (c) 2026 the Lookalike authors. SPDX-License-Identifier: MIT OR Apache-2.0
 // Command line around the shared rules. scripts/make_tools.py joins this with check.js, report.js and the data into one file.
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const HELP = `lookalike ${VERSION}: find letters that pass for other letters, and hidden characters

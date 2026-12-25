@@ -59,7 +59,9 @@ def main():
                        "@DATA@": json.dumps({"copies": data, "han": han, "rare": rare}, ensure_ascii=True, separators=(",", ":")).replace("</", "<\\/")}.items():
         assert html.count(key) == 1, key
         html = html.replace(key, value)
-    (ROOT / "dist/check.html").write_text(html + page_notice("Sans-Serif"), "utf-8", newline="\n")
+    code = "\n\n".join((ROOT / f"LICENSE-{n}").read_text("utf-8").strip() for n in ("MIT", "UNICODE"))
+    code = f"\n<!--\nThe code in this page is under the MIT License below or the Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0, as you prefer.\nThe character data in it is made from Unicode data, under the Unicode License below.\n\n{code}\n-->\n"
+    (ROOT / "dist/check.html").write_text(html + page_notice("Sans-Serif") + code, "utf-8", newline="\n")
     print(f"{len(table)} characters, {len(han_copies())} Chinese ones, {len(html) / 1000:.0f} KB")
 
 

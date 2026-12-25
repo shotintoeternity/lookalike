@@ -34,3 +34,8 @@ from outside. The only thing it saves is which sites you turned it off for. The 
 - Text that a page's styles add before or after an element.
 
 A page made to deceive can detect the marks or paint over them. The list behind the button is out of its reach.
+
+## License
+
+MIT or Apache License 2.0, whichever you prefer. The character data is made from Unicode data, under the Unicode License v3.
+The font that comes with it is under the SIL Open Font License 1.1.

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 the Lookalike authors. SPDX-License-Identifier: MIT OR Apache-2.0
 // Reads the text of the page, asks the shared rules about it, and marks what they find. It paints over the text without changing the page.
 // It sends nothing anywhere: only a count goes to the button, and the list goes to the popup when that is open.
 (() => {

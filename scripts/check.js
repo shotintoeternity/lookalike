@@ -1,3 +1,4 @@
+// Copyright (c) 2026 the Lookalike authors. SPDX-License-Identifier: MIT OR Apache-2.0
 // Finds lookalike and hidden characters in text. No network, no dependencies.
 // checkText(text, copies, han, rare) -> { alerts, notes, words, links }
 //   copies: Map of character -> the ASCII character it copies

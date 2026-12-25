@@ -45,3 +45,7 @@ A pull request can change this file too, so read changes to it with care.
 - A single carriage return, which can hide the start of a line in a terminal, is not reported.
 - With a subdomain on the protect list, such as `mail.google.com`, the names compared are the whole name and `google`.
 - In reports, a fake letter stands in brackets and a hidden character is written out, as in `p[а]ypal` and `ad<U+200B>min`.
+
+## License
+
+MIT or Apache License 2.0, whichever you prefer. The character data is made from Unicode data, under the Unicode License v3.

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 the Lookalike authors. SPDX-License-Identifier: MIT OR Apache-2.0
 const api = globalThis.browser || chrome, $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;

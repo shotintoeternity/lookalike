@@ -95,7 +95,9 @@ Other:
 
 ## License
 
-SIL Open Font License 1.1. The license files carry every source font's copyright notice. Modified from Liberation
+The fonts: SIL Open Font License 1.1. The code in `check.html`: MIT or Apache License 2.0, whichever you prefer.
+
+The license files carry every source font's copyright notice. Modified from Liberation
 2.1.5, Noto (December 2026 release), Noto CJK, JetBrains Mono, Plangothic, Jigmo (public domain),
 Kanchenjunga, Kedebideri, Mallige, Lai Tay Original, UniHieroglyphica and Sealie. "Liberation", "Arimo", "Tinos",
 "Cousine", "Kanchenjunga", "Andika", "Kedebideri", "Source", "SIL", "Hieroglyphica" and "UniHieroglyphica" are reserved names. "Lookalike" is a working name

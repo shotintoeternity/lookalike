@@ -1,3 +1,4 @@
+// Copyright (c) 2026 the Lookalike authors. SPDX-License-Identifier: MIT OR Apache-2.0
 // What the paste checker, the browser extension and the command-line checker share: wording, site names, and checking a long text in parts.
 // makeReport(checkText, data) -> { check, checkBlocks, address, why, describe, places, plainText, copies }
 //   data: { copies: [[character, copy of, name], ...], han: "pairs", rare: "pairs" }

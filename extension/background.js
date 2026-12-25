@@ -1,3 +1,4 @@
+// Copyright (c) 2026 the Lookalike authors. SPDX-License-Identifier: MIT OR Apache-2.0
 // Adds up what each frame of a tab found and shows the number on the button. Holds the settings. No network.
 const api = globalThis.browser || chrome;
 let line = Promise.resolve();
