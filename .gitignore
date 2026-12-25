@@ -19,3 +19,4 @@ node_modules/
 
 # Compiled from tests/dwrite/dw.cpp
 /tests/dwrite/dw.exe
+*.obj
