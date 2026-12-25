@@ -32,23 +32,25 @@ that have a shape (98.7%). Most of the rest is emoji. `coverage.md` has the deta
 |---|---|---|
 | Chrome, Edge | Marked | Shown, except the right-to-left mark |
 | Firefox | Marked | Zero-width space, word joiner, byte order mark and direction controls stay hidden |
+| Safari's engine (WebKit) on Linux | Marked | Zero-width space, left-to-right mark, direction controls and variation selectors stay hidden |
+| LibreOffice 24.2 on Linux | Marked, except fullwidth letters. Commas in Thai or Kannada numbers are marked too | Zero-width space, left-to-right mark and direction controls stay hidden |
 | Word on Windows | Marked, except fullwidth letters | Most stay hidden |
 | Other Windows apps (DirectWrite) | Marked | Only joiners and blank Korean letters show |
 | Old Windows text drawing (GDI), Pillow without raqm | Real Russian, Greek and Turkish are marked too | Not checked |
 
-Firefox and Windows remove those characters before a font sees them, so no font can show them.
-Use `check.html` there. Not tested: macOS, iOS, Android and LibreOffice.
+Many programs remove those characters before a font sees them, so no font can show them.
+Use `check.html` there. Not tested: macOS, iOS and Android.
 
 ## Test results for 0.6
 
 - 154 of 194 test spoofs are marked by the main files, 145 of them on every fake letter. Seven of the rest use letters that are only in the Plus files, which mark them.
 - 0.56% of words in ordinary text are marked by mistake: 0.17% in Russian, 0.25% in Greek, none in
   Vietnamese, French or Yoruba. Turkish is 7.75% when the app does not say the text is Turkish, and none when it does.
-- `check.html` reports 188 of the 194 spoofs, 18 of them only as a note. It raises an alert on 2.3% of ordinary paragraphs.
-- The extension was tested in Chrome 159, Edge 159 and Firefox 162 on Windows. It uses the same rules as `check.html`.
+- `check.html` reports 188 of the 194 spoofs, 18 of them only as a note. It raises an alert on 2.1% of ordinary paragraphs.
+- The extension was tested in Chrome 159, Edge 159 and Firefox 162 on Windows, and in Chromium 153 and Firefox 155 on Linux. It uses the same rules as `check.html`.
 - The command-line checker read 13,370 files of installed web packages in 23 seconds. 41 of them had something to report. Most hold a real hidden or odd character on purpose, and one is a real mistake: a Latin e in a Russian word.
 - All 11,328 Seal characters and 5,067 hieroglyphs were compared with the pictures in the official Unicode charts by a program, and the weakest matches by eye. None was the wrong character.
-- The spoofs and samples were also used to tune the rules, so expect somewhat worse results on new text.
+- The spoofs and samples were also used to tune the rules, so new text is a fairer test. Of 210 fakes by AI writers who had not seen the rules, the fonts mark 152 and `check.html` reports 196, 19 of them only as a note. In 119 honest but tricky texts, the fonts mark something in 11 and `check.html` raises an alert in 2.
 
 ## Known gaps
 

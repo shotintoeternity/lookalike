@@ -6,7 +6,9 @@
   // Text made only of these has nothing to report, apart from the plain notes about I, l, 0 and 1. tests/tools.test.js holds this against the data.
   const SAFE = /^(?:[\t\n\r -~\u00a0\u00a2-\u00ac\u00ae-\u00b3\u00b5-\u00b7\u00b9-\u011d\u0120-\u012f\u0132-\u015d\u0160-\u017e\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u20ac\u2122])*$/;
   const PUNY = /xn--/i;
-  const plainText = t => SAFE.test(t) && !PUNY.test(t);
+  // An accented letter matters in a site name or user name (brav\u0117.com), and a dash right before a word may be a copied command.
+  const ACCENT = /[\u00c0-\u017e][\w\u00c0-\u017e-]*[.@_][a-z]|(?:\/\/|www\.|@)[^\s]*[\u00c0-\u017e]|(?:^|\s)[\u2013\u2014]{1,2}[a-z]/im;
+  const plainText = t => SAFE.test(t) && !PUNY.test(t) && !ACCENT.test(t);
   const CHUNK = 40000;
   const code = c => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
   const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
@@ -51,6 +53,7 @@
       if (f.kind === "address") return `A site address that passes for “${f.reads}”. Its real form is ${f.host}.`;
       if (f.kind === "hidden") return (f.count === 1 ? "A hidden character: " : `${f.count} hidden characters: `) + f.name + ".";
       if (f.kind === "mixed") return f.word === f.reads ? `Mixes ${list(f.scripts.map(script))} letters in one word.` : `Reads as “${f.reads}”, but mixes ${list(f.scripts.map(script))} letters.`;
+      if (f.kind === "accent") return `Reads as “${f.reads}”, but with a mark on a letter.`;
       if (f.kind === "joined") return `Uses one character that stands for several letters. Reads as “${f.reads}”.`;
       if (f.kind === "sign") return `Has a sign that passes for “${f.reads}”.`;
       if (f.kind === "ascii" || f.kind === "space") return `Has ${f.name}.`;

@@ -16,7 +16,7 @@ Lookalike makes them visible:
 
 > No mark does not mean safe. A fake address can be made of plain English letters, such as `paypa1.com`, and some fakes are missed.
 
-**Status:** prototype. Fonts 0.6, tools 0.1.1. "Lookalike" is a working name and may change.
+**Status:** prototype. Fonts 0.6, tools 0.1.2. "Lookalike" is a working name and may change.
 
 ## Contents
 
@@ -102,12 +102,12 @@ Open `check.html` from the first zip in any current browser and paste some text.
 
 Chrome or Edge 119 or newer:
 
-1. Unpack `lookalike-extension-chrome-0.1.1.zip` into a folder you will keep.
+1. Unpack `lookalike-extension-chrome-0.1.2.zip` into a folder you will keep.
 2. Open `chrome://extensions` or `edge://extensions` and turn on Developer mode.
 3. Choose **Load unpacked** and pick the folder.
 
 Firefox 140 or newer: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick
-`lookalike-extension-firefox-0.1.1.zip`. Firefox removes it when it closes, because Mozilla has not signed it.
+`lookalike-extension-firefox-0.1.2.zip`. Firefox removes it when it closes, because Mozilla has not signed it.
 
 The extension is not in any store yet. It reads the text of every page to check it, makes no network requests and keeps nothing
 about the pages. [More about the extension](extension/README.md).
@@ -142,7 +142,15 @@ The font figures are for the main files. False alarms were measured on Wikipedia
 | Greek | 0.25% |
 | Turkish | 7.75%, or none when the app says the text is Turkish |
 
-The same samples were used to tune the rules, so expect somewhat worse results on new text.
+The same samples were used to tune the rules, so new text is a fairer test. AI writers who had not seen the rules wrote 210 more
+fakes and 119 honest but tricky texts. These numbers are from before any change was made because of them:
+
+| | Fonts | Paste checker |
+|---|---|---|
+| New fakes caught | 152 of 210 | 196 of 210, 19 of them only as a note |
+| Tricky real texts marked by mistake | 11 of 119 | 2 of 119 |
+
+The fonts miss more because they cannot see a Latin letter inside a Russian word, or an accent added to a brand name.
 
 ## Where the fonts work
 
@@ -150,12 +158,16 @@ The same samples were used to tune the rules, so expect somewhat worse results o
 |---|---|---|
 | Chrome, Edge | Marked | Shown, except the right-to-left mark |
 | Firefox | Marked | Zero-width space, word joiner, byte order mark and direction controls stay hidden |
+| Safari's engine (WebKit) on Linux | Marked | Zero-width space, left-to-right mark, direction controls and variation selectors stay hidden |
+| LibreOffice 24.2 on Linux | Marked, except fullwidth letters. Commas in Thai or Kannada numbers are marked too | Zero-width space, left-to-right mark and direction controls stay hidden |
 | Word on Windows | Marked, except fullwidth letters | Most stay hidden |
 | Other Windows apps (DirectWrite) | Marked | Only joiners and blank Korean letters show |
 | Older Windows apps (GDI) | Real Russian, Greek and Turkish are marked too | Not checked |
 
-Firefox and Windows remove some hidden characters before a font sees them, so no font can show them there. The paste checker and
-the command line still find them. Not tested: macOS, iOS, Android, Linux and LibreOffice.
+Many programs remove some hidden characters before a font sees them, so no font can show them there. The paste checker and
+the command line still find them. Chromium and Firefox draw the same on Linux.
+Not tested: macOS, iOS and Android. The WebKit result is a good sign for Safari, but Apple's own text engine may differ.
+`tests/device/make.py` builds a page that tests the device it is opened on.
 
 ## Known limits
 
@@ -167,6 +179,7 @@ These matter most. The full list is in [docs/fonts.md](docs/fonts.md#known-gaps)
 - Plain tricks: `rn` for `m`, `1` for `l`. The command line reports these when you give it names to protect.
 - Accented copies such as ΑΜΑΖΌΝ, and small capitals such as ɢ, in the fonts.
 - Letters from one everyday script that match another, such as Japanese ロ for Chinese 口.
+- Look-alike letters within Arabic and Persian or within Hebrew, the hyphen U+2010 in a site name, and `。` or `·` used as a dot in one.
 - Text in pictures. The extension also does not see PDF files or what you type into boxes.
 
 **Marked by mistake**
@@ -194,7 +207,7 @@ links. That is why it catches more than the fonts do.
 
 ## Build it yourself
 
-You need Python 3.13 and Node 24. Those are the versions it was built with. The build has only been run on Windows.
+You need Python 3.13 and Node 24. Those are the versions it was built with. It gives the same fonts on Windows and Linux.
 The commands are for PowerShell.
 
 ```powershell
@@ -234,6 +247,16 @@ node tests/extension.test.js chrome               # or edge, firefox
 ```
 
 The extension test starts the installed browser with a throwaway profile, and answers every page from memory.
+
+Two sets of fakes were written without knowledge of the rules. `set1` was used to improve the checker afterwards, `set2` was not:
+
+```powershell
+.venv/Scripts/python tests/fresh/score.py 2       # the fonts, then the checker on the same samples
+node tests/fresh/score.js -v
+```
+
+`tests/engine/` counts the marks a browser or LibreOffice really draws and compares them with HarfBuzz. `run.js` needs
+`playwright-core`, and `office.py` needs Linux. Set `BROWSER` to run the extension test with a browser in another place.
 
 `tests/dwrite/compare.py` compares the marks with the Windows text engine. It needs `dw.exe`, which you compile from
 `tests/dwrite/dw.cpp` in a Visual Studio developer prompt:

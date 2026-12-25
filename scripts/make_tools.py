@@ -7,7 +7,7 @@ import sys
 import zipfile
 from build import ROOT
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 LICENSES = ("LICENSE-MIT", "LICENSE-APACHE", "LICENSE-UNICODE")  # the code, and the character data inside it
 D, X = ROOT / "dist", ROOT / "extension"
 read = lambda p: (ROOT / p).read_text("utf-8")

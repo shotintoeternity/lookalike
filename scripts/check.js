@@ -23,6 +23,11 @@
   // Small capitals and the like. Phonetic spelling uses them, so they matter only in a name.
   const SMALL = new Map(Object.entries({ ɢ: "G", ɴ: "N", ɪ: "I", ʟ: "L", ʀ: "R", ʏ: "Y", ʜ: "H", ʙ: "B", ꞁ: "l" }));
   const NAMES_COPIED = new Set("paypal google apple amazon microsoft netflix facebook instagram whatsapp binance coinbase crypto robin twitter linkedin dropbox steam chase visa bank login admin support account wallet".split(" "));
+  // An accent, a dot or a hook on a plain letter: what is left without it.
+  const HOOKED = { ɓ: "b", ƀ: "b", ɗ: "d", đ: "d", ŋ: "n", ɲ: "n", ƙ: "k", ł: "l", ƚ: "l", ø: "o", ħ: "h", ŧ: "t", ƭ: "t", ƴ: "y", ǥ: "g", ɠ: "g", ƥ: "p", ƈ: "c", ʂ: "s", ʐ: "z", ɱ: "m", ɾ: "r", ƿ: "p" };
+  const bare = w => Array.from(w.normalize("NFD").replace(/\p{M}/gu, "")).map(c => HOOKED[c.toLowerCase()] || c).join("");
+  // Names so well known that an accent on one inside a site name or a user name is no accident.
+  const NAMES_KNOWN = new Set([...NAMES_COPIED].filter(w => !/^(robin|crypto|steam|chase|login|admin|support|account|wallet)$/.test(w)).concat("gmail youtube tiktok telegram signal discord outlook icloud github gitlab paypal venmo cashapp zelle wellsfargo citibank bankofamerica capitalone americanexpress mastercard coinbase kraken poloniex bittrex blockfi trezor ledger metamask exodus tradingview keepass brave torbrowser spotify walmart ebay fedex dhl usps booking airbnb easyjet ryanair delta notion trello slack adobe roblox epicgames nvidia openai chatgpt cloudflare shopify stripe revolut".split(" ")));
   const COMMON = new Set(["και", "Και", "ΚΑΙ", "ναι", "је", ..."РУС РУ УКР СР НАТО ООН ООО АО ЕС СМС ТВ МТС ТАСС ВСУ ВСЕ Все все Скоро Хорошо Наука ΤΑ Τα ΝΕΑ ΕΕ ΑΕ ΑΕΚ ΟΤΕ ΕΡΤ ΝΑΤΟ".split(" ")]);  // too common to call suspicious on their own
   // Russian and Greek put endings on foreign names: PRщик, Windowsом, SMSάκια.
   const TAKEN = new Set("windows zoom facebook google android iphone telegram whatsapp youtube instagram tiktok netflix excel photoshop discord skype chrome linux github".split(" "));
@@ -64,11 +69,13 @@
   function ordinary(n, before, after, first) {
     const a = before && scriptOf(before), b = after && scriptOf(after);
     const is = (r, c) => r.test(c || "");
-    const joins = is(/[\p{L}\p{M}]/u, before) && !is(/[\p{Script=Common}\p{Script=Inherited}\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Armenian}\p{Script=Cherokee}\p{Script=Lisu}]/u, before);
+    const joins = is(/[\p{L}\p{M}]/u, before) && !is(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Georgian}\p{Script=Common}\p{Script=Inherited}\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Armenian}\p{Script=Cherokee}\p{Script=Lisu}]/u, before);
     if (n === 0xfeff) return first;
     if (n === 0x200d) return joins || is(EMOJI, before) && is(EMOJI, after) && !is(/[0-9]/, before);
     if (n === 0x200c) return joins;
     if (n === 0x200b) return [before, after].some(c => is(/[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}\p{Script=Javanese}\p{Script=Ol_Chiki}]/u, c));
+    // Between two Hebrew or Arabic letters a direction mark does nothing except break the word.
+    if ((n === 0x200e || n === 0x200f || n === 0x61c) && a === b && is(/\p{L}/u, before) && is(/\p{L}/u, after)) return false;
     if (n === 0x200e || n === 0x200f || n === 0x61c) return [a, b].some(s => s === "Hebrew" || s === "Arabic");
     if (n === 0xfe0e || n === 0xfe0f) return is(/[#-]/, before) || is(/[0-9*]/, before) ? is(/[#-]/, before) || after === "\u20e3" /* GitHub keeps it in the link to "## ⚙️ Setup" */ : is(EMOJI, before) || is(/\p{S}/u, before);
     if (n >= 0xfe00 && n < 0xfe0e || n >= 0xe0100 && n <= 0xe01ef) return a === "Han" || n === 0xfe00 && (is(/\p{Sm}/u, before) || a === "Myanmar") || n <= 0xfe01 && is(/[‘’“”\u3000-\u303f\uff00-\uff65]/, before);
@@ -143,6 +150,12 @@
       if (!message) continue;
       alerts.splice(0, alerts.length, { ...parts[0], chars: all, count: all.length, message, spans: parts.flatMap(p => p.spans) }, ...alerts.filter(a => !parts.includes(a)));
     }
+    // Hyphenation never leaves one letter alone, so soft hyphens that do are there to break up words a filter looks for.
+    const lone = notes.filter(x => x.chars.length === 1 && x.chars[0] === "\u00ad" && (([a, b]) => /(^|[^\p{L}\u00ad])\p{L}$/u.test(a) && /^\p{L}/u.test(b) || /\p{L}$/u.test(a) && /^\p{L}([^\p{L}\u00ad]|$)/u.test(b))([text.slice(Math.max(0, x.spans[0][0] - 3), x.spans[0][0]), text.slice(x.spans[0][1], x.spans[0][1] + 3)]));
+    if (lone.length > 1) {
+      alerts.push({ ...lone[0], count: lone.length, spans: lone.flatMap(x => x.spans) });
+      notes.splice(0, notes.length, ...notes.filter(x => !lone.includes(x)));
+    }
     if (afterHan.length >= 5 && new Set(afterHan).size >= 4 && decode(afterHan))
       alerts.push({ kind: "hidden", chars: afterHan, count: afterHan.length, name: "variation selector", message: decode(afterHan), near: "", spans: hanSpans });
     // 2. Words. Hidden characters are gone by now, so they cannot split one.
@@ -168,6 +181,12 @@
       if (cs.every(c => /\p{Nl}/u.test(c))) continue;  // Roman numerals
       if (ENDINGS.has(w.toLowerCase()) && /[\p{L}\p{N}]\.$/u.test(s.slice(Math.max(0, at - 3), at)) && !/^(-|\.[\p{L}\p{N}])/u.test(s.slice(end, end + 3))) continue;
       const brand = NAMES_COPIED.has(plain(w).toLowerCase()) || NAMES_COPIED.has(plain(w.replace(/ı/g, "l")).toLowerCase()), tail = s.slice(end, end + 40), head = s.slice(Math.max(0, at - 40), at), site = DOMAIN.test(tail) || /(\/\/|www\.)[\w.-]*$/i.test(head);
+      // One letter alone from mathematics or physics (ℝ, 𝒜, ν, hν), or a sound between slashes (/ɑ/).
+      const alone = !site && !/[\p{L}\p{N}_@.-]$/u.test(head) && !/^([\p{L}\p{N}_@]|\.\w)/u.test(tail);
+      if (alone && w !== "ℹ" && (/^([hℏ]?ν|\p{Script=Common})$/u.test(w) && copies.has(cs[cs.length - 1]) && !/[０-９ａ-ｚＡ-Ｚ]/.test(w) || cs.length < 4 && /[\/\[]$/.test(head) && /^[\/\]]/.test(tail) && cs.every(c => /[a-z\u0250-\u02af]/.test(c)))) {
+        if (/\p{Script=Common}|ν/u.test(w)) add(notes, { kind: "copy", word: w, reads: plain(w), chars: [cs[cs.length - 1]] });
+        continue;
+      }
       const fakes = w === "ℹ" ? [] : cs.filter(c => copies.has(c));
       const joined = cs.filter(c => { const n = c.normalize("NFKC"); return n !== c && n.length > 1 && /^[A-Za-z]+$/.test(n); });
       const native = nativeNumber(cs);
@@ -195,6 +214,20 @@
         if (site) add(alerts, item); else if (!phonetic && cs.length > 2) add(notes, item);
         continue;
       }
+      if (!fakes.length && kinds.size === 1 && kinds.has("Latin") && /[a-z]/i.test(w) && bare(w) !== w && /^[\x00-\x7f]+$/.test(bare(w))) {
+        const label = head.match(/[\p{L}\p{M}\p{N}-]*$/u)[0], rest = tail.match(/^[\p{L}\p{M}\p{N}-]*/u)[0], handle = /@$/.test(head) || /^[_@]/.test(tail);
+        const known = [label + w + rest, w].some(x => bare(x) !== x && NAMES_KNOWN.has(bare(x).toLowerCase()));
+        const strange = /[a-zA-Z][\u0300-\u036f]/.test(w.normalize("NFC")) || /[ɓƀɗŋƙƚħŧƭƴǥɠƥƈʂʐɱɾƿ]/i.test(w);  // a mark on a letter that no language puts there, or a hooked letter
+        const item = { kind: "accent", word: w, reads: bare(w), chars: [...new Set(cs.filter(c => /[^\x00-\x7f]/.test(c)))] };
+        const inSite = DOMAIN.test(s.slice(end + rest.length, end + rest.length + 40)) || /(\/\/|www\.)[\w.-]*$/i.test(head);
+        if (known && (inSite || handle || strange)) { add(alerts, item); continue; }
+        if (known || inSite) { add(notes, item); continue; }
+      }
+      // A site name wholly in Cyrillic or the like, in a text that is otherwise not in that script.
+      if (!fakes.length || cs.some(c => !copies.has(c) && !WEAK.has(c) && /\p{L}/u.test(c))) {
+        const [k] = kinds;
+        if (kinds.size === 1 && ALONE.includes(k) && DOMAIN.test(tail) && !words.some(x => x.at !== at && x.kinds.has(k))) { add(notes, { kind: "copy", word: w, reads: plain(w), scripts: [k], chars: [...new Set(cs)] }); continue; }
+      }
       if (joined.length) add(notes, { kind: "joined", word: w, reads: w.normalize("NFKC"), chars: [...new Set(joined)] });
       if (/[0-9]/.test(w) && cs.some(c => /\p{Nd}/u.test(c) && c > "9")) { add(alerts, { kind: "copy", word: w, reads: plain(w), chars: cs.filter(c => c > "9") }); continue; }
       if (!fakes.length) {
@@ -210,7 +243,7 @@
         const odd = fakes.filter(c => c !== "ı");
         if (!odd.length && !/ı(?![\u0300\u0301\u0328])/.test(w)) continue;  // Dene languages of Canada put a hook or tone on it
         // One dotless i is odd. Several, or other Turkish letters, mean the text may simply be Turkish.
-        if (!odd.length) { if (!brand && (turkish || dotless > 1)) later(w, { kind: "copy", word: w, reads: plain(w), scripts: ["Latin"], chars: ["ı"], lone: oddDotless }); else add(alerts, { kind: "copy", word: w, reads: plain(w), chars: ["ı"] }); continue; }
+        if (!odd.length) { if (!brand && (turkish || dotless > 1)) later(w, { kind: "copy", word: w, reads: plain(w), scripts: ["Latin"], chars: ["ı"], lone: oddDotless }); else add(!brand && cs.filter(c => c === "ı").length > 2 ? notes : alerts, { kind: "copy", word: w, reads: plain(w), chars: ["ı"] }); continue; }
         const wide = odd.length === cs.length && odd.every(c => /[\uff01-\uff5e]/.test(c));
         const only = /[ɑɡɩǃ]/u.test(w) && !brand && (site ? PHONETIC.test(head + tail) : has(PHONETIC));
         if (odd.length && !only) add(wide ? notes : alerts, { kind: "copy", word: w, reads: plain(w), chars: [...new Set(odd)] });
@@ -227,9 +260,9 @@
         const exact = cs.every(c => copies.has(c) || !/[\p{Lu}\p{Ll}\p{Lo}]/u.test(c));
         // A letter that is only a near copy makes a real word far more likely, so ask for more: a site name or a known brand.
         const weak = cs.some(c => !copies.has(c) && WEAK.has(c)), lone = !COMMON.has(w) && !hasNative.has(other[0]) && ALONE.includes(other[0]);
-        const near = DOMAIN.test(tail) || !weak && (/^[@/_][A-Za-z]/.test(tail) || /[A-Za-z][.@/_]$/.test(head)) || (lone || !weak && cs.length > 3) && brand;
+        const near = DOMAIN.test(tail) || !weak && cs.length > 1 && (/^[@/_][A-Za-z]/.test(tail) || /[A-Za-z][.@/_]$/.test(head)) || (lone || !weak && cs.length > 3) && brand;
         const item = { kind: "copy", word: w, reads: plain(w), scripts: other, chars: [...new Set(fakes)], lone: lone && !weak };
-        if (near || RARE.test(w.replace(/([цчктхщфпгЦЧКТХЩФПГ])[ӏӀ]/g, "$1")) || !weak && lone && (cs.length > 2 || cs.length === 2 && has(ASCII2))) add(alerts, { ...item, whole: true });
+        if (near || !(/^[ѕЅ]в/.test(w) && hasNative.has("Cyrillic")) /* Macedonian ѕвони, ѕвезда */ && RARE.test(w.replace(/([цчктхщфпгЦЧКТХЩФПГ])[ӏӀ]/g, "$1")) || !weak && lone && (cs.length > 2 || cs.length === 2 && has(ASCII2))) add(alerts, { ...item, whole: true });
         else if (exact || lone) later(w, item);
       } else if (DOMAIN.test(tail) && Array.from(w.normalize("NFD").replace(/\p{M}/gu, "")).every(c => copies.has(c)))
         add(notes, { kind: "copy", word: w, reads: plain(w.normalize("NFD").replace(/\p{M}/gu, "")), scripts: other, chars: [...new Set(fakes)], whole: true });
@@ -286,12 +319,33 @@
         : c === "＠" ? /[:：][\/／]/.test(lead) : /[．／]/.test(c) && /[a-z0-9][.．][a-z]{2}|https?|[a-z0-9][@＠]/i.test(run);
       add(wide && !address ? notes : alerts, { kind: "sign", word: all.slice(Math.max(0, i - 14), i + 15).join(""), chars: [c], reads: copies.get(c) });
     });
+    // Japanese letters that pass for a slash: booking.comんdetail.
+    for (const m of s.matchAll(/[a-z0-9]([んノﾉソ丿〳⼃])(?=[a-z0-9])/giu)) {
+      here = [m.index + 1, m.index + 1 + m[1].length];
+      const lead = s.slice(Math.max(0, m.index - 60), m.index + 1).match(/[^\s]*$/)[0], rest = s.slice(here[1], here[1] + 40).match(/^[^\s]*/)[0];
+      if (/[a-z0-9-]\.[a-z]{2,}([んノﾉソ丿〳⼃]|$)/iu.test(lead)) add(alerts, { kind: "sign", word: lead.slice(-20) + m[1] + rest.slice(0, 20), chars: [m[1]], reads: "/" });
+    }
+    // Signs that stand in for program code: a Greek question mark for a semicolon, ꞉ ꞊ ǃ for : = !
+    for (const m of s.matchAll(/(?<=[!-~])\u037e|(?<=[!-~])[꞉꞊](?![!-~])|(?<=[ \n][!-~]*)꞊|(?<=[A-Za-z0-9_)\]])ǃ(?=[=(]|\s*$)/gmu)) {
+      if (m[0] === "\u037e" && has(/\p{Script=Greek}/u) && /[\u0370-\u037d\u0384-\u03ff]/.test(s)) continue;
+      here = [m.index, m.index + 1];
+      if (!alerts.some(a => a.spans.some(([x]) => x === spot()[0]))) add(alerts, { kind: "sign", word: s.slice(Math.max(0, m.index - 14), m.index + 15), chars: [m[0]], reads: { "\u037e": ";", "꞉": ":", "꞊": "=", "ǃ": "!" }[m[0]] });
+    }
+    const small = (re, kind, extra) => { for (const m of s.matchAll(re)) { here = [m.index, m.index + m[0].length]; add(notes, { kind, word: m[0], chars: [...new Set(Array.from(m[0]).filter(c => c > "~"))], ...extra(m[0]) }); } };
+    small(/(?<=^|\s)[–—−]{1,2}[a-z][a-z-]*/gmu, "sign", w => ({ reads: w.replace(/[–—−]/g, "-") }));  // rm –rf
+    small(/(?<=^|\s)[﹟﹫﹩﹠](?=\w)/gmu, "sign", w => ({ reads: w.normalize("NFKC") }));
+    small(/^[\u2000-\u200a\u202f\u205f\u2800]+(?=[!-~])/gmu, "space", () => ({ name: "a space that is not the usual one" }));
+    small(/[ⓐ-ⓩⒶ-Ⓩ⒜-⒵\u{1f110}-\u{1f149}\u{1f150}-\u{1f169}\u{1f170}-\u{1f189}]{3,}/gu, "copy", w => ({ reads: Array.from(w.normalize("NFKC")).map(c => { const n = c.codePointAt(0); return n >= 0x1f150 && n < 0x1f16a ? String.fromCharCode(n - 0x1f150 + 65) : n >= 0x1f170 && n < 0x1f18a ? String.fromCharCode(n - 0x1f170 + 65) : c; }).join("").replace(/[()]/g, "") }));
+    small(/เเ/gu, "copy", () => ({ reads: "แ" }));  // Thai: two short vowels for one long one, also a common slip of the finger
+    // Kanji that pass for katakana, with katakana around them: スター卜, メル力リ, 口グイン.
+    small(/(?<=[ァ-ヺー])[力口工夕卜二八才](?=[ァ-ヺー])(?!口コミ|力[アダ])|(?<![\p{Script=Han}ァ-ヺー])口(?=グ|ゴ|ボ|ケ|ン)/gu, "copy", w => ({ reads: ({ 力: "カ", 口: "ロ", 工: "エ", 夕: "タ", 卜: "ト", 二: "ニ", 八: "ハ", 才: "オ" })[w] }));
     // An upright stroke for a small l. In titles it is also an ordinary divider, so other lowercase words only get a note.
     for (const m of s.matchAll(/(?<![\w-])([\w-]*)([丨ㅣㄧ〡㇑⼁])(?=([\w-]*))/gu)) {
       here = [m.index + m[1].length, m.index + m[0].length];
       const [, a, c, b] = m, end = m.index + m[0].length + b.length, after = s.slice(end, end + 60);
       const lower = /[a-z]$/.test(a) && (b ? /^[a-z]/.test(b) : DOMAIN.test(after));
       const name = NAMES_COPIED.has((a + "l" + b).toLowerCase()) || a && b && NAMES_COPIED.has((a + b).toLowerCase());
+      if (!name && !a && b && b !== "www" && DOMAIN.test(after)) { add(notes, { kind: "sign", word: c + b, chars: [c], reads: "l" }); continue; }
       if (name || lower) add(name || b !== "www" && DOMAIN.test(after) ? alerts : notes, { kind: "sign", word: a + c + b + after.match(/^[\w.-]{0,20}/)[0], chars: [c], reads: "l" });
     }
     for (const m of s.matchAll(/\S{0,14}ː\/\/\S{0,14}/g)) { const at = m.index + m[0].indexOf("ː"); here = [at, at + 1]; add(alerts, { kind: "sign", word: m[0], chars: ["ː"], reads: ":" }); }

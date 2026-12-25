@@ -42,7 +42,7 @@ def main():
     print("scripts", out["scripts_done"], "none:", out["scripts_none"]); print(out["gaps"][:22])
     json.dump(out, open(ROOT / "dist/coverage.json", "w", encoding="utf-8"), indent=1)
     (ROOT / "dist/missing.txt").write_text("# Characters no Lookalike font draws yet, by Unicode block.\n# Emoji are left to the device and not listed.\n# Fill gaps by adding fonts to sources/extra/ and rebuilding.\n\n"
-        + "\n".join(f"{k}: {len(v):,} of {size[k]:,}\n  {spans(v)}" for k, v in order) + "\n", "utf-8")
+        + "\n".join(f"{k}: {len(v):,} of {size[k]:,}\n  {spans(v)}" for k, v in order) + "\n", "utf-8", newline="\n")
     n = len(vis)
     (ROOT / "dist/coverage.md").write_text(f"""# Unicode 18 coverage of the built fonts
 
@@ -59,7 +59,7 @@ Everyday writing systems without Han: {out['everyday_no_han_covered']:,} of {out
 | File | Characters | Glyphs |
 |---|---|---|
 """ + "\n".join(f"| {k} | {a:,} | {b:,} |" for k, (a, b) in files.items())
-        + "\n\n| Gap by block | Missing | Block size |\n|---|---|---|\n" + "\n".join(f"| {k} | {v:,} | {s:,} |" for k, v, s in out["gaps"]) + "\n", "utf-8")
+        + "\n\n| Gap by block | Missing | Block size |\n|---|---|---|\n" + "\n".join(f"| {k} | {v:,} | {s:,} |" for k, v, s in out["gaps"]) + "\n", "utf-8", newline="\n")
 
 if __name__ == "__main__":
     main()

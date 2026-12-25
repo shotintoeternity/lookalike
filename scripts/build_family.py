@@ -68,7 +68,7 @@ def write_license(path, lines):
     body = ofl[ofl.index("SIL OPEN FONT LICENSE"):]
     path.write_text("Lookalike fonts, modified from the fonts credited here. Reserved font names of the originals are not used.\n\n"
                     + "\n".join(lines) + "\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\n"
-                    "https://openfontlicense.org\n\n" + body, "utf-8")
+                    "https://openfontlicense.org\n\n" + body, "utf-8", newline="\n")
 
 
 # "marks" on the command line reuses the merged fonts and only redoes the marks.

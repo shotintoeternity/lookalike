@@ -1,8 +1,9 @@
 // node tests/extension.test.js chrome|edge|firefox [folder for pictures]
+// Set BROWSER to the program to start if it is not in the usual Windows folder.
 // Loads the built extension in a real browser with a throwaway profile. Pages are answered from memory, nothing goes to the network.
 const { spawn } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path"), assert = require("assert");
 const which = process.argv[2] || "chrome", pictures = process.argv[3], root = path.join(__dirname, "..");
-const EXE = { chrome: "C:/Program Files/Google/Chrome/Application/chrome.exe", edge: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", firefox: "C:/Program Files/Mozilla Firefox/firefox.exe" }[which];
+const EXE = process.env.BROWSER || { chrome: "C:/Program Files/Google/Chrome/Application/chrome.exe", edge: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", firefox: "C:/Program Files/Mozilla Firefox/firefox.exe" }[which];
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "lookalike-test-")), sleep = ms => new Promise(r => setTimeout(r, ms));
 const page = fs.readFileSync(path.join(__dirname, "page.html"), "utf8"), tricks = fs.readFileSync(path.join(__dirname, "tricks.html"), "utf8"), ext = path.join(root, "dist", which === "firefox" ? "extension-firefox" : "extension-chrome");
 const big = n => "<p>" + Array.from({ length: n }, (_, i) => `<span>Слово ${i} и ещё немного текста</span> plain words here`).join("</p><p>") + "</p>";
@@ -12,7 +13,7 @@ const WHERE = `JSON.stringify([...(CSS.highlights.get("lookalike-fake") || [])].
 let child;
 
 async function chromium() {
-  child = spawn(EXE, [`--user-data-dir=${profile}`, "--headless=new", "--remote-debugging-pipe", "--enable-unsafe-extension-debugging", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--window-size=900,900", "about:blank"], { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
+  child = spawn(EXE, [`--user-data-dir=${profile}`, "--headless=new", ...(process.platform === "linux" ? ["--no-sandbox"] : []), "--remote-debugging-pipe", "--enable-unsafe-extension-debugging", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--window-size=900,900", "about:blank"], { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
   let n = 0, rest = ""; const waiting = new Map(), on = [];
   child.stdio[4].on("data", d => { rest += d; let i; while ((i = rest.indexOf("\0")) >= 0) { const m = JSON.parse(rest.slice(0, i)); rest = rest.slice(i + 1); if (m.id) { const w = waiting.get(m.id); waiting.delete(m.id); m.error ? w[1](new Error(m.error.message)) : w[0](m.result); } else on.forEach(f => f(m)); } });
   const send = (method, params = {}, sessionId) => new Promise((a, b) => { waiting.set(++n, [a, b]); child.stdio[3].write(JSON.stringify({ id: n, method, params, sessionId }) + "\0"); });
@@ -53,7 +54,7 @@ async function firefox() {
       const r = await send("script.evaluate", { expression: `gBrowser.addTrustedTab(${JSON.stringify(url)}); 1`, target: { context: win }, awaitPromise: true });
       if (r.type === "exception") throw new Error(r.exceptionDetails.text);
       context = await until(async () => ((await send("browsingContext.getTree")).contexts.find(c => !old.has(c.context)) || {}).context, "the popup page");
-    } else context = (await send("browsingContext.create", { type: "tab" })).context;
+    } else context = (await send("browsingContext.create", { type: process.platform === "linux" ? "window" : "tab" })).context;
     const go = url => send("browsingContext.navigate", { context, url, wait: "complete" });
     if (!url.startsWith("moz-extension:")) await go(url); else await sleep(500);
     return { go, front: () => send("browsingContext.activate", { context }), size: (width, height) => send("browsingContext.setViewport", { context, viewport: { width, height } }), dark: async () => {},

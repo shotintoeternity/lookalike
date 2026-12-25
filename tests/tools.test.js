@@ -9,7 +9,7 @@ for (const c of [...data.copies.map(x => x[0]), ...tool.han.keys(), ...tool.rare
 // Read in blocks or at once, the same alerts.
 const alerts = t => tool.check(t).alerts.map(f => f.kind === "sign" ? f.chars[0] : f.word || f.name).sort(), split = t => [...new Set(tool.checkBlocks(t.split("\n")).filter(f => f.level === "alert").map(f => f.kind === "sign" ? f.chars[0] : f.word || f.name))].sort();
 let n = 0, differ = [];
-const samples = [...read("build/attacks.json").map(a => a.text), ...Object.values(read("build/legit.json")).flat()];
+const samples = [...read("build/attacks.json").map(a => a.text), ...Object.values(read("build/legit.json")).flat(), ...["set1", "set2"].flatMap(f => read(`tests/fresh/${f}.json`).map(s => s.text.replace(/\{U\+([0-9A-Fa-f]+)\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))))];
 for (const t of samples) { n++; const a = [...new Set(alerts(t))], b = split(t); if (a.join("|") !== b.join("|")) differ.push([t.slice(0, 70), a.slice(0, 4), b.slice(0, 4)]); }
 console.log(`${n} samples read in blocks, ${differ.length} differ`);
 if (differ.length) console.log(differ.slice(0, 12));
