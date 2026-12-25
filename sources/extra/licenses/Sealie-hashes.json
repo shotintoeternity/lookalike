@@ -1,0 +1,46 @@
+{
+  "version": "1.4.0",
+  "source_svg_manifest_sha256": "9cb58dfac906cc10b776912a8cb940eca2f788e2e1ec7653e5f27cf3fdba6b4f",
+  "files": [
+    {
+      "name": "Sealie-Light.ttf",
+      "bytes": 30775108,
+      "sha256": "271e18ab5db90b5e71f56fe5de977b8d5a6c05b38fea46569c0fbcfee7bcf2f7"
+    },
+    {
+      "name": "Sealie-Regular.ttf",
+      "bytes": 31433040,
+      "sha256": "1c37cadc407130b9ae3ea9c6481bfcac58d57f417bf8e07c1dc8fe50e6c3e758"
+    },
+    {
+      "name": "Sealie-Medium.ttf",
+      "bytes": 31992152,
+      "sha256": "3700996d64d57b0141e003a4213d730b53e50358ec8661281c7bd354145f1b07"
+    },
+    {
+      "name": "Sealie-SemiBold.ttf",
+      "bytes": 32445916,
+      "sha256": "9823694aca5becb51d200ffbfd25a86fab415ae2c1ae5fa6369fe8df7d90ee0d"
+    },
+    {
+      "name": "Sealie-Bold.ttf",
+      "bytes": 32746620,
+      "sha256": "ad47061d9e1c638d047c3a031a57ae1c7756a5456cda713c2f342ed9d9e3e6d5"
+    },
+    {
+      "name": "Sealie-Variable.ttf",
+      "bytes": 136866396,
+      "sha256": "dac65f3faf981d408a91e740ae9a6a64318a33376a57b806b0e5212cd7551856"
+    },
+    {
+      "name": "Sealie-Regular.woff",
+      "bytes": 11036616,
+      "sha256": "8e02a57ef57e65260ba6c08aed1f5ae07b5385c221470663531390e93304c0bb"
+    },
+    {
+      "name": "Sealie-Variable.woff",
+      "bytes": 40316484,
+      "sha256": "9e901c4ace424088285dc47f1c840f9bd6be347ba17315cbbe7100f987c4791e"
+    }
+  ]
+}

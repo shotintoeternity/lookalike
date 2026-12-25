@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+node_modules/
+
+# Downloaded by scripts/get_sources.py
+/sources/*
+!/sources/sources.json
+!/sources/extra/
+/sources/extra/*
+!/sources/extra/licenses/
+
+# Made by the build. The finished files are on the Releases page.
+/build/
+/dist/*
+!/dist/coverage.md
+!/dist/missing.txt
+!/dist/LICENSE-*.txt
+/old/
+
+# Compiled from tests/dwrite/dw.cpp
+/tests/dwrite/dw.exe
