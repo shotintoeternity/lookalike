@@ -11,6 +11,7 @@ const answer = url => url.includes("/plain") ? "<p>Only plain English here.</p>"
 const PROBE = `JSON.stringify([...CSS.highlights].map(([k, h]) => [k, [...h].map(r => r.startContainer.nodeType === 1 ? r.startContainer.textContent : r.startContainer.data.slice(r.startOffset, r.startContainer === r.endContainer ? r.endOffset : undefined))]))`;
 const WHERE = `JSON.stringify([...(CSS.highlights.get("lookalike-fake") || [])].map(r => (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement).closest("[id]").id))`;
 let child;
+process.exitCode = 1;  // until the end is reached, so a browser that quits early is a failure
 
 async function chromium() {
   child = spawn(EXE, [`--user-data-dir=${profile}`, "--headless=new", ...(process.platform === "linux" ? ["--no-sandbox"] : []), "--remote-debugging-pipe", "--enable-unsafe-extension-debugging", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--window-size=900,900", "about:blank"], { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });

@@ -2,6 +2,8 @@
 
 Every file is listed in sources/sources.json with its address and SHA-256. A file that does not match is not kept.
 Files that are already there and match are left alone, so the script can be run again after a failure.
+
+  get_sources.py unicode    only the files under sources/unicode/
 """
 import hashlib, io, json, pathlib, sys, tarfile, time, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -51,7 +53,8 @@ def get(job):
 if __name__ == "__main__":
     jobs = {}
     for entry in json.loads((SOURCES / "sources.json").read_text("utf-8")):
-        jobs.setdefault(entry["url"], []).append(entry)
+        if entry["path"].startswith(tuple(sys.argv[1:]) or ""):
+            jobs.setdefault(entry["url"], []).append(entry)
     with ThreadPoolExecutor(8) as pool:
         failed = [f for f in pool.map(get, jobs.items()) if f]
     print(f"{sum(map(len, jobs.values()))} files listed, {len(failed)} addresses failed", *failed, sep="\n")

@@ -20,3 +20,4 @@ for k,t in R:
         bad+=1
         if bad<14: print(k,t[:70],'DW',a[:6],'HB',b[:6])
 print(len(R),'texts,',bad,'differ')
+sys.exit(r.returncode!=0 or bad>len(R)*.05)
