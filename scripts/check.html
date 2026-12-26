@@ -108,9 +108,10 @@ function show() {
   $("sub").textContent = !text ? "" : (alerts.length ? "" : "That does not prove the text is safe. A plain English address can still be a fake. ") + (box.value.length > LIMIT ? `Only the first ${LIMIT.toLocaleString("en")} characters were checked.` : "");
 }
 
-// The Android app hands over shared text with this.
-function receive(text) {
+// The Android app hands over shared text with this, or says why there is none.
+function receive(text, problem) {
   box.value = text; show(); scrollTo(0, 0);
+  if (problem) $("status").textContent = problem;
 }
 
 let wait;

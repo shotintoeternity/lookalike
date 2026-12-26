@@ -1,5 +1,5 @@
 """Write dist/check.html: paste text, see every lookalike and hidden character named. Works offline, sends nothing."""
-import base64, functools, json, unicodedata
+import base64, functools, json, sys, unicodedata
 from build import ROOT, compat_ascii, confusables
 from build_text import ARMENIAN, FULLWIDTH, IN_CONTEXT, LATIN, always, page_notice
 from sources import han_copies, han_notes, scripts
@@ -52,18 +52,25 @@ def main():
     (ROOT / "build/han.json").write_text(json.dumps([han, rare]), "utf-8")
     data = [[c, a, name(c)] for c, a in sorted(table.items())]
     (ROOT / "build/check-data.json").write_text(json.dumps({"copies": data, "han": han, "rare": rare}, ensure_ascii=True, separators=(",", ":")), "utf-8")
+    print(f"{len(table)} characters, {len(han_copies())} Chinese ones")
+    page()
+
+
+def page():
+    """dist/check.html, from build/check-data.json and the web fonts."""
+    text = (ROOT / "build/check-data.json").read_text("utf-8")
     font = lambda f: base64.b64encode((ROOT / f"dist/web/lookalike-{f}.woff2").read_bytes()).decode()
     html = (ROOT / "scripts/check.html").read_text("utf-8")
     for key, value in {"@SANS@": font("sans-regular"), "@SERIF@": font("serif-regular"), "@CHECK@": (ROOT / "scripts/check.js").read_text("utf-8"),
                        "@REPORT@": (ROOT / "scripts/report.js").read_text("utf-8"),
-                       "@DATA@": json.dumps({"copies": data, "han": han, "rare": rare}, ensure_ascii=True, separators=(",", ":")).replace("</", "<\\/")}.items():
+                       "@DATA@": text.replace("</", "<\\/")}.items():
         assert html.count(key) == 1, key
         html = html.replace(key, value)
     code = "\n\n".join((ROOT / f"LICENSE-{n}").read_text("utf-8").strip() for n in ("MIT", "UNICODE"))
     code = f"\n<!--\nThe code in this page is under the MIT License below or the Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0, as you prefer.\nThe character data in it is made from Unicode data, under the Unicode License below.\n\n{code}\n-->\n"
     (ROOT / "dist/check.html").write_text(html + page_notice("Sans-Serif") + code, "utf-8", newline="\n")
-    print(f"{len(table)} characters, {len(han_copies())} Chinese ones, {len(html) / 1000:.0f} KB")
+    print(f"check.html: {len(html) / 1000:.0f} KB")
 
 
 if __name__ == "__main__":
-    main()
+    page() if "page" in sys.argv else main()

@@ -16,10 +16,11 @@ adb install -r "$1"
 send SEND TEXT $'Sign in at p\u0430ypal.com today';            expect shared "1 thing to look at closely"
 send PROCESS_TEXT PROCESS_TEXT $'Он и я идём к маме, а у Саши дома кот. Привет, как дела?'; expect selected "Nothing found by these checks"
 send SEND TEXT $'pay\u200bpal and \u3164admin';                expect hidden "2 things to look at closely"
+adb shell am start -W -n $app/.Main -a android.intent.action.SEND -t text/plain > /dev/null; expect no-text "No text came with that"
 adb shell am force-stop $app; adb shell am start -W -n $app/.Main > /dev/null; expect empty "Nothing pasted yet."
 # Other apps must be offered it, both for sharing and over selected text.
 for a in SEND PROCESS_TEXT; do
-  if adb shell cmd package query-activities --brief -a android.intent.action.$a -t text/plain | grep -q "$app"; then echo "ok: offered for $a"; else echo "FAILED: not offered for $a"; bad=1; fi
+  offered=$(adb shell cmd package query-activities --brief -a android.intent.action.$a -t text/plain); if grep -qF "$app" <<< "$offered"; then echo "ok: offered for $a"; else echo "FAILED: not offered for $a"; bad=1; fi
 done
-if adb logcat -d -s AndroidRuntime | grep -q "$app"; then adb logcat -d -s AndroidRuntime | tail -30; bad=1; fi
+log=$(adb logcat -d -s AndroidRuntime); if grep -qF "$app" <<< "$log"; then tail -30 <<< "$log"; bad=1; fi
 exit $bad

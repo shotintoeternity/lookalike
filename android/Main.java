@@ -21,7 +21,7 @@ public class Main extends Activity {
     static final int LIMIT = 200001; // the page reads one character less, and says so when there is more
     private WebView web;
     private boolean ready;
-    private String waiting;
+    private String waiting, problem = "";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -63,13 +63,15 @@ public class Main extends Activity {
             return in.consumeSystemWindowInsets();
         });
         setContentView(room);
-        if (state == null) take(getIntent());
+        // Opened again from the list of recent apps, it must not bring back an old message.
+        if ((getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) take(getIntent());
         web.loadUrl(PAGE);
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
         take(intent);
         give();
     }
@@ -77,10 +79,19 @@ public class Main extends Activity {
     /** Text that another app sent. */
     private void take(Intent intent) {
         String action = intent.getAction();
+        boolean selected = Intent.ACTION_PROCESS_TEXT.equals(action);
+        if (!selected && !Intent.ACTION_SEND.equals(action)) return;
         CharSequence text = null;
-        if (Intent.ACTION_PROCESS_TEXT.equals(action)) text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
-        else if (Intent.ACTION_SEND.equals(action)) text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
-        if (text != null) waiting = text.subSequence(0, Math.min(text.length(), LIMIT)).toString();
+        try {
+            text = intent.getCharSequenceExtra(selected ? Intent.EXTRA_PROCESS_TEXT : Intent.EXTRA_TEXT);
+        } catch (RuntimeException e) {
+            // Another app can send something that cannot be unpacked.
+        }
+        // Always replace what is on the screen, or its answer would seem to be about the new text.
+        problem = text == null || text.length() == 0 ? "No text came with that. Copy the text and paste it here." : "";
+        // The page counts a line break as one character, so make it one before cutting.
+        String all = text == null ? "" : text.toString().replace("\r\n", "\n").replace('\r', '\n');
+        waiting = all.substring(0, Math.min(all.length(), LIMIT));
     }
 
     private void give() {
@@ -88,7 +99,7 @@ public class Main extends Activity {
         // Quoted as a JSON string, so the text cannot run as code.
         String quoted = JSONObject.quote(waiting).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
         waiting = null;
-        web.evaluateJavascript("receive(" + quoted + ")", null);
+        web.evaluateJavascript("receive(" + quoted + ", " + JSONObject.quote(problem) + ")", null);
     }
 
     @Override

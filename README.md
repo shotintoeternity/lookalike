@@ -116,7 +116,7 @@ about the pages. [More about the extension](extension/README.md).
 ### Android app
 
 For text in any app on Android 10 or newer: select it and choose **Check for fakes**, or share it to **Lookalike check**. The app is the
-paste checker, so it names every lookalike and hidden character. It asks for no permissions, cannot use the network and keeps nothing.
+paste checker, so it names what that finds, and misses what that misses. It asks for no permissions, cannot use the network and keeps nothing.
 
 1. Open `lookalike-android-0.1.4.apk` on the phone. Android asks whether to allow installing from that app.
 2. To update it, remove the old version first. Each build is signed with a new key.
@@ -175,7 +175,7 @@ The fonts miss more because they cannot see a Latin letter inside a Russian word
 | Other Android apps | Marked, but short real words in Russian, Greek and similar are marked too | Shown, except the left-to-right mark |
 | LibreOffice 24.2 on Linux | Marked, except fullwidth letters. Commas in Thai or Kannada numbers are marked too | Zero-width space, left-to-right mark and direction controls stay hidden |
 | Word on Windows | Marked, except fullwidth letters | Most stay hidden |
-| Other Windows apps (DirectWrite) | Marked | Only joiners, the grapheme joiner and blank Korean letters show |
+| Other Windows apps (DirectWrite) | Marked | Only joiners, blank Korean letters and, after a letter, the grapheme joiner show |
 | Older Windows apps (GDI) | Real Russian, Greek and Turkish are marked too | Not checked |
 
 Many programs remove some hidden characters before a font sees them, so no font can show them there. The paste checker and

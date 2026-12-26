@@ -12,6 +12,7 @@ def primary():
 def exts():
     al = {v: k for k, v in CODES.items()}
     return {c: [al[x] for x in s.split()] for r, s in rows("ScriptExtensions.txt") for c in r}
+UNASSIGNED = {0x2065, *range(0xFFF0, 0xFFF9), 0xE0000, *range(0xE0002, 0xE0020), *range(0xE0080, 0xE0100), *range(0xE01F0, 0xE1000)}
 PAIR = {"(": ")", "[": "]", "{": "}", "\u2045": "\u2046", "\u207d": "\u207e", "\u2329": "\u232a", "\u27e8": "\u27e9", "\u2768":"\u2769","\u2772":"\u2773",
         "\u3008": "\u3009", "\u300a": "\u300b", "\u300c": "\u300d", "\u3010": "\u3011", "\uff08": "\uff09"}  # BidiBrackets subset; quotes and guillemets are NOT brackets there
 CLOSE = {v: k for k, v in PAIR.items()}
@@ -109,8 +110,8 @@ class Font:
         for g, c in self.names(text, lang):
             if g.startswith("spoof."):
                 out.add(c)
-            elif g.endswith(".vis"):  # a label can hang on the letter before its character, or after it
-                char = chr(int(g[8:-4], 16))
-                at = c - 1 if text[c] != char and c and text[c - 1] == char else text.find(char, c)
-                out.add(c if at < 0 else at)
+            elif g.endswith(".vis"):  # a label can hang on the letter before its character
+                cp = int(g[8:-4], 16)
+                mine = UNASSIGNED if cp == 0x2065 else {cp}  # these share one label
+                out.add(next((i for i in range(c, len(text)) if ord(text[i]) in mine), c))
         return out

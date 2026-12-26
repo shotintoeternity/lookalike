@@ -39,7 +39,7 @@ that have a shape (98.7%). Most of the rest is emoji. `coverage.md` has the deta
 | Other Android apps | Marked, but short real words in Russian, Greek and similar are marked too | Shown, except the left-to-right mark |
 | LibreOffice 24.2 on Linux | Marked, except fullwidth letters. Commas in Thai or Kannada numbers are marked too | Zero-width space, left-to-right mark and direction controls stay hidden |
 | Word on Windows | Marked, except fullwidth letters | Most stay hidden |
-| Other Windows apps (DirectWrite) | Marked | Only joiners, the grapheme joiner and blank Korean letters show |
+| Other Windows apps (DirectWrite) | Marked | Only joiners, blank Korean letters and, after a letter, the grapheme joiner show |
 | Old Windows text drawing (GDI), Pillow without raqm | Real Russian, Greek and Turkish are marked too | Not checked |
 
 Many programs remove those characters before a font sees them, so no font can show them.
@@ -72,6 +72,7 @@ Not marked:
 - Duplicates and rare variants in the main CJK file, such as U+F900 to U+FAFF and 𡈼 for 壬, because names and real text use them. `check.html` notes them.
 - Characters from one everyday script that match another, such as katakana エ for 工 and ロ for 口, or 工 for a capital I. `check.html` misses these too. It does report 丨 and ㅣ used as an l.
 - Malayalam ഠ and Oriya ଠ used as an o, and the Hebrew mark ׃ used as a colon (https׃//), in Windows apps. Browsers and Apple's apps miss the colon too. `check.html` reports them.
+- The Kelvin sign and the Greek question mark, when a combining accent or a grapheme joiner follows. Programs swap them for K and ; first.
 
 Marked by mistake:
 

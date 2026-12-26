@@ -517,8 +517,7 @@ def apply_marks(font, family, main=None):
     if hang:
         sides["near"] = [*(cmap[c] for c in cmap if 32 <= c < 127), *own]
         for g, visible in hang.items():
-            for name, pair in (("AFTER", "{0} {1}"), ("BEFORE", "{1} {0}")):
-                standalone += f"lookup {name}_{g} {{ " + " ".join(f"sub {a} by {pair.format(a, visible)};" for a in sorted(set(sides["near"]))) + f" }} {name}_{g};\n"
+            standalone += f"lookup HANG_{g} {{ " + " ".join(f"sub {a} by {a} {visible};" for a in sorted(set(sides["near"]))) + f" }} HANG_{g};\n"
         standalone += "lookup EMPTY { " + " ".join(f"sub {g} by hidden.blank;" for g in hang) + " } EMPTY;\n"
     if clear:
         standalone += "lookup CLEAR { " + " ".join(f"sub {a} by {b};" for a, b in clear.items()) + " } CLEAR;\n"

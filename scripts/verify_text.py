@@ -78,6 +78,8 @@ def main_font(job):
         spaces = {0x200B} if word in ("ไทย", "ລາວ", "ខ្ម", "မြန") or word not in BESIDE[:5] + ["ᏣᎳ"] else set()
         quiet = [f"{c:04X}" for c in [*HIDDEN, *TAGS, *UNASSIGNED[:12], *UNASSIGNED[12::200], 0xE0101, 0xE01EF] if c not in spaces and not any(n.endswith(".vis") for n, _ in f.names(word + chr(c)))]
         check(not quiet, f"hidden characters show after {word} {' '.join(quiet[:9])}")
+    count = lambda t: sum(n.endswith(".vis") for n, _ in f.names(t))
+    check(all(count(t.format(chr(c) * n)) == n for c in (0x34F, 0x2065, 0xE0200, 0x3164, 0xFFA0, 0x2062) for n in (1, 2, 3, 8) for t in ("a{}b", "{}pal", "pay {}pal", "é{}a", "pay{}", "{}")), "every repeat of a hidden character has a label")
     check(all(any(n.endswith(".vis") for n, _ in f.names("a" + chr(c) + "b")) for c in [*JOINERS, *SELECTORS] if c != 0x200F), "joiners and selectors show between ASCII letters")  # not U+200F: Chrome shapes it alone, so nothing beside it can tell
     for text in ("می\u200cخواهم", "क्\u200dष", "אב\u200fגד", "ไทย\u200bภาษา", "ابج\u061c 12"):
         check(not f.shown(text), f"ordinary joiners stay hidden in {text}")

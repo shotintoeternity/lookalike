@@ -263,13 +263,11 @@ def late(fea, shown):
 def hidden(fea, swaps, zwsp, joiners, selectors, basic, sides, every, lone, hang):
     """Labels. swaps: stand-in -> [glyphs shown]. Engines drop these characters unless a rule replaces them."""
     # Where a letter is beside it, the label hangs on the letter, because some engines blank a character even after a rule
-    # replaced it. The letter before gets it, or else the letter after.
+    # replaced it.
     if hang:
         NEAR = fea.cls(sides["near"])
-        fea.lookup("all", [f"sub {NEAR}' lookup AFTER_{g} {g};" for g in hang], marks=False)
+        fea.lookup("all", [f"sub {NEAR}' lookup HANG_{g} {g};" for g in hang], marks=False)
         fea.lookup("all", [f"sub {v} {g}' lookup EMPTY;" for g, v in hang.items()], marks=False)
-        fea.lookup("all", [f"sub {g} {NEAR}' lookup BEFORE_{g};" for g in hang], marks=False)
-        fea.lookup("all", [f"sub {g}' lookup EMPTY {v};" for g, v in hang.items()], marks=False)
     fea.lookup("all", [f"sub {a} by {' '.join(b)};" for a, b in swaps.items() if a != zwsp], marks=False)
     if zwsp in swaps:  # Thai, Khmer and others use this one to show where words end
         fea.lookup("spaces", [f"sub {zwsp} by {' '.join(swaps[zwsp])};"], marks=False)

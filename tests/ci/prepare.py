@@ -26,5 +26,5 @@ if __name__ == "__main__":
     (build / "copies.json").write_text(json.dumps({c: a for c, a, _ in data["copies"]}, ensure_ascii=False), "utf-8")
     (build / "han.json").write_text(json.dumps([data["han"], data["rare"]]), "utf-8")
     jobs = [subprocess.Popen([sys.executable, str(ROOT / j[0]), *j[1:]]) for j in (
-        ["tests/samples.py"], ["scripts/make_tools.py"], ["tests/device/make.py"], ["tests/engine/make.py", str(build / "engine")])]
+        ["tests/samples.py"], ["scripts/make_tools.py"], ["scripts/make_check_page.py", "page"], ["tests/device/make.py"], ["tests/engine/make.py", str(build / "engine")])]
     sys.exit(any([j.wait() for j in jobs]))
