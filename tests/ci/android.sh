@@ -21,17 +21,20 @@ for ((i = 0; i < 200; i++)); do
   sleep 2
 done
 echo "Android $(adb shell getprop ro.build.version.release)"
-adb shell dumpsys package com.android.chrome | awk '/versionName/ && !n++ { print } END { exit !n }'  # stops here if the image has no Chrome
-adb shell settings put global hide_error_dialogs 1
+# A phone that has only just started is busy for minutes, and then stops programs that take long.
+for ((i = 0; i < 15; i++)); do
+  load=$(adb shell cat /proc/loadavg | cut -d. -f1) || load=; [ "${load:-99}" -lt 4 ] && break; sleep 8
+done
+echo "load $load after $((i * 8)) seconds"
+# Even then it can miss a command.
+again() { for ((n = 0; n < 6; n++)); do "$@" && return; sleep 5; done; echo "failed: $*"; return 1; }
+chrome() { adb shell dumpsys -t 60 package com.android.chrome | awk '/versionName/ && !n++ { print } END { exit !n }'; }
+again chrome  # stops here if the image has no Chrome
+again adb shell settings put global hide_error_dialogs 1
 for p in com.google.android.apps.wellbeing com.google.android.googlequicksearchbox com.google.android.youtube com.google.android.apps.photos com.google.android.apps.messaging; do
   adb shell pm disable-user --user 0 $p > /dev/null 2>&1 || true
 done
-# A phone that has only just started is busy for minutes, and then stops programs that take long.
-for ((i = 0; i < 15; i++)); do
-  load=$(adb shell cat /proc/loadavg | cut -d. -f1); [ "$load" -lt 4 ] && break; sleep 8
-done
-echo "load $load after $((i * 8)) seconds"
 # Skip the welcome pages of Chrome.
-adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
-adb shell am set-debug-app --persistent com.android.chrome
-adb shell am force-stop com.android.chrome
+again adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
+again adb shell am set-debug-app --persistent com.android.chrome
+again adb shell am force-stop com.android.chrome
