@@ -44,7 +44,14 @@ function picture(name) {
   if (!pictures) return;
   fs.mkdirSync(pictures, { recursive: true }); const f = path.join(pictures, `${which}-${name}.png`);
   try {
-    if (which === "ios") run("xcrun", "simctl", "io", "booted", "screenshot", f);
+    if (which === "ios") {
+      const shot = (to, ...screen) => run("xcrun", "simctl", "io", "booted", "screenshot", ...screen, to);
+      try { shot(f); } catch (e) {
+        // A phone that folds has two screens, and simctl lists them instead of choosing one.
+        const screens = [...String(e.stderr).matchAll(/--display (\d+)/g)]; if (!screens.length) throw e;
+        for (const [, n] of screens) shot(f.replace(".png", `-screen${n}.png`), "--display", n);
+      }
+    }
     else if (which === "android") {
       // Chrome shows new people a tip over the page.
       const m = String(run("adb", "exec-out", "uiautomator", "dump", "/dev/tty")).match(/text="No thanks"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);

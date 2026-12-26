@@ -42,7 +42,7 @@ that have a shape (98.7%). Most of the rest is emoji. `coverage.md` has the deta
 | Old Windows text drawing (GDI), Pillow without raqm | Real Russian, Greek and Turkish are marked too | Not checked |
 
 Many programs remove those characters before a font sees them, so no font can show them.
-Use `check.html` there. The iPhone was a simulator and the Android phone an emulator. Word for Mac was not tested.
+Use `check.html` there. The iPhones were simulators, from iOS 17.5 up, and the Android phone an emulator. Word for Mac was not tested.
 
 ## Test results for 0.6
 

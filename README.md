@@ -173,7 +173,7 @@ the command line still find them. Chrome, Edge and Firefox draw the same on Wind
 Android apps hand the font one word at a time. A real one-letter word such as Russian "а" then looks the same as a fake letter,
 and about 4% of the words in ordinary text get a block: 3% in Russian, 8% in Bulgarian, 10% in Greek. In a browser it is 0.56%.
 
-The iPhone was a simulator and the Android phone an emulator. Word for Mac was not tested. `tests/device/make.py` builds a
+The iPhones were simulators, from iOS 17.5 up, and the Android phone an emulator. Word for Mac was not tested. `tests/device/make.py` builds a
 page that tests the real device it is opened on.
 
 ## Known limits
@@ -294,8 +294,10 @@ every minute comes out of a monthly allowance, and a Mac minute costs about ten 
 | `mac` | Safari, Mac apps, the checker and the command line |
 
 1. Add a project on Bitrise and connect it with their GitHub app. Choose **Only select repositories** and pick this one.
-2. Open the Workflow Editor. Under **Change storage**, choose the repository, so that Bitrise reads `bitrise.yml` from here.
-3. Press **Start build**, set the branch to `main` and pick a workflow. Nothing starts by itself.
+2. Open **Workflows**, then the arrow beside "Stored on Bitrise", **Change storage**, **Git repository**, and leave the location empty.
+   Bitrise then reads `bitrise.yml` from `main`.
+3. Press **Start build**, set the branch to `main` and pick a workflow. Nothing starts by itself. The free plan runs
+   one build at a time.
 
 Pictures of every screen are under Artifacts. The Bitrise machines have no Chrome, Edge or Firefox, so those run on GitHub only.
 
