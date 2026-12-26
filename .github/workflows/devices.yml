@@ -10,6 +10,10 @@ on:
         type: choice
         options: [all, linux, windows, mac, iphone, android]
         default: all
+      ios:
+        description: iOS versions, such as 26.2 26.5. Empty for the newest
+        type: string
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -143,21 +147,9 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: prepared }
-      - name: Start an iPhone
-        id: start
-        run: |
-          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; r=[(tuple(map(int,k.split("iOS-")[1].split("-"))),x["udid"],x["name"]) for k,v in d.items() if "iOS-" in k for x in v if x["name"].startswith("iPhone")]; b=max(r); print(b, file=sys.stderr); print(b[1])')
-          xcrun simctl boot "$id"
-          swiftc -O -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" -target arm64-apple-ios18.0-simulator tests/engine/coretext.swift -o coretext
-          xcrun simctl bootstatus "$id" -b | tail -3
-      - name: Marks in iPhone apps (Core Text)
-        run: |
-          printf '| iPhone simulator | | |\n|---|---|---|\n' >> "$GITHUB_STEP_SUMMARY"
-          xcrun simctl spawn booted "$PWD/coretext" "$PWD/build/engine" "$PWD/coretext.json"
-          SHOW=40 node tests/engine/report.js "iPhone apps, Core Text" build/engine coretext.json
-      - name: Marks in Safari
-        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
-        run: SHOW=40 node tests/engine/open.js ios pictures
+      - name: Marks in iPhone apps and Safari
+        env: { IOS: "${{ inputs.ios }}" }
+        run: tests/ci/iphone.sh $IOS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with: { name: pictures-iphone, path: pictures, retention-days: 7 }

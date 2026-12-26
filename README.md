@@ -278,11 +278,29 @@ The workflow in `.github/workflows/devices.yml` runs these tests on Windows, Lin
 emulator. Start it by hand: Actions, Device tests, Run workflow. The result is a table on the page of the run.
 
 ```powershell
-gh workflow run devices.yml -f only=iphone        # or all, linux, windows, mac, android
+gh workflow run devices.yml -f only=iphone        # or all, linux, windows, mac, android. For older ones: -f ios="26.2 26.4"
 ```
 
 It takes the fonts from the release named at the top of the file, and everything else from the branch. In a private repository
 every minute comes out of a monthly allowance, and a Mac minute costs about ten times a Linux one.
+### On Bitrise
+
+`bitrise.yml` runs the Mac and iPhone tests on [Bitrise](https://bitrise.io), where the machines also have older iPhones:
+
+| Workflow | Tests |
+|---|---|
+| `iphone-old` | Safari and apps on iOS 17.5 and 18.6 |
+| `iphone-new` | Safari and apps on iOS 26.5 and 27.3 |
+| `mac` | Safari, Mac apps, the checker and the command line |
+
+1. Add a project on Bitrise and connect it with their GitHub app. Choose **Only select repositories** and pick this one.
+2. Open the Workflow Editor. Under **Change storage**, choose the repository, so that Bitrise reads `bitrise.yml` from here.
+3. Press **Start build**, set the branch to `main` and pick a workflow. Nothing starts by itself.
+
+Pictures of every screen are under Artifacts. The Bitrise machines have no Chrome, Edge or Firefox, so those run on GitHub only.
+
+### On your own computer
+
 `tests/engine/open.js` is the part that opens a browser, and it runs on your own computer too:
 
 ```powershell
