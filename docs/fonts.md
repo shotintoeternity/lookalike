@@ -1,4 +1,4 @@
-# Lookalike fonts (prototype 0.6)
+# Lookalike fonts (prototype 0.7)
 
 A serif and a sans-serif family laid out like Times New Roman and Arial.
 
@@ -24,7 +24,8 @@ that have a shape (98.7%). Most of the rest is emoji. `coverage.md` has the deta
 | `languages.html` | Samples of every everyday writing system. Works offline |
 | `lookalike-extension-chrome`, `-firefox` | Browser extension that marks the same things on any page, without the font. Separate zips |
 | `lookalike-cli` | Command-line checker for files, git changes and lists of names. Separate zip |
-| `LookalikeMono` | Early monospace test with the old accent-style marks. Not part of 0.6 |
+| `lookalike-android` | The paste checker as an Android app, for text shared or selected in other apps. Separate file |
+| `LookalikeMono` | Early monospace test with the old accent-style marks. Not part of 0.7 |
 
 ## Where it works
 
@@ -32,19 +33,22 @@ that have a shape (98.7%). Most of the rest is emoji. `coverage.md` has the deta
 |---|---|---|
 | Chrome, Edge | Marked | Shown, except the right-to-left mark |
 | Firefox | Marked | Zero-width space, word joiner, byte order mark and direction controls stay hidden |
-| Safari on Mac and iPhone | Marked | Joiners, variation selectors and tag letters show. Zero-width space, direction controls and most others stay hidden |
+| Safari on Mac and iPhone | Marked | Joiners, blank Korean letters, variation selectors and tag letters show. Zero-width space, direction controls and most others stay hidden |
 | Mac and iPhone apps (Core Text) | Marked | The same as Safari |
 | Chrome on Android | Marked | The same as Chrome on a computer |
 | Other Android apps | Marked, but short real words in Russian, Greek and similar are marked too | Shown, except the left-to-right mark |
 | LibreOffice 24.2 on Linux | Marked, except fullwidth letters. Commas in Thai or Kannada numbers are marked too | Zero-width space, left-to-right mark and direction controls stay hidden |
 | Word on Windows | Marked, except fullwidth letters | Most stay hidden |
-| Other Windows apps (DirectWrite) | Marked | Only joiners and blank Korean letters show |
+| Other Windows apps (DirectWrite) | Marked | Only joiners, blank Korean letters and a few more show |
 | Old Windows text drawing (GDI), Pillow without raqm | Real Russian, Greek and Turkish are marked too | Not checked |
 
 Many programs remove those characters before a font sees them, so no font can show them.
+Apple's text engine deletes the zero-width space, word joiner, byte order mark, direction controls and nearly every other control and
+format character except the two joiners and the tag letters. It does so before it reads the font's rules, and leaves
+nothing that a rule can see. This was tested on a Mac with 23 small fonts that tried different ways around it.
 Use `check.html` there. The iPhones were simulators, from iOS 17.5 up, and the Android phone an emulator. Word for Mac was not tested.
 
-## Test results for 0.6
+## Test results for 0.7
 
 - 154 of 194 test spoofs are marked by the main files, 145 of them on every fake letter. Seven of the rest use letters that are only in the Plus files, which mark them.
 - 0.56% of words in ordinary text are marked by mistake: 0.17% in Russian, 0.25% in Greek, none in

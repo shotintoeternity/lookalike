@@ -108,6 +108,11 @@ function show() {
   $("sub").textContent = !text ? "" : (alerts.length ? "" : "That does not prove the text is safe. A plain English address can still be a fake. ") + (box.value.length > LIMIT ? `Only the first ${LIMIT.toLocaleString("en")} characters were checked.` : "");
 }
 
+// The Android app hands over shared text with this.
+function receive(text) {
+  box.value = text; show(); scrollTo(0, 0);
+}
+
 let wait;
 box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(show, 150); });
 $("serif").addEventListener("change", e => box.classList.toggle("serif", e.target.checked));

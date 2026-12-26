@@ -22,7 +22,7 @@ from build import HIDDEN as ALL_HIDDEN, ROOT, TAGS as TAG_LETTERS, compat_ascii,
 import rules
 
 SRC = ROOT / "sources/liberation/liberation-fonts-ttf-2.1.5"
-VERSION = "0.6"
+VERSION = "0.7"
 
 
 def page_notice(*names):
@@ -511,6 +511,14 @@ def apply_marks(font, family, main=None):
         standalone += "lookup SELECTOR { " + " ".join(f"sub {a} by {b} hidden.blank;" for a, b in selectors.items()) + " } SELECTOR;\n"
     else:
         selectors = {}
+    # Safari and Windows blank some of these after the rules ran, or ran apart from the letter's.
+    hang = {g: swaps[g][0] for g in ("hidden.u034F", "hidden.u3164", "hidden.uFFA0", "hidden.u2065") if g in swaps} if letters else {}
+    if hang:
+        sides["near"] = [*(cmap[c] for c in cmap if 32 <= c < 127), *own]
+        for g, visible in hang.items():
+            for name, pair in (("AFTER", "{0} {1}"), ("BEFORE", "{1} {0}")):
+                standalone += f"lookup {name}_{g} {{ " + " ".join(f"sub {a} by {pair.format(a, visible)};" for a in sorted(set(sides["near"]))) + f" }} {name}_{g};\n"
+        standalone += "lookup EMPTY { " + " ".join(f"sub {g} by hidden.blank;" for g in hang) + " } EMPTY;\n"
     if clear:
         standalone += "lookup CLEAR { " + " ".join(f"sub {a} by {b};" for a, b in clear.items()) + " } CLEAR;\n"
     if unmark:
@@ -518,7 +526,7 @@ def apply_marks(font, family, main=None):
     if mark:
         standalone += "lookup MARK { " + " ".join(f"sub {a} by {b};" for a, b in mark.items()) + " } MARK;\n"
     basic = [cmap[c] for c in cmap if 32 <= c < 127 and chr(c) not in "0123456789#*"]
-    rules.hidden(fea, swaps, zwsp, joiners, selectors, basic, sides, glyf.glyphs, lone)
+    rules.hidden(fea, swaps, zwsp, joiners, selectors, basic, sides, glyf.glyphs, lone, hang)
     rules.late(fea, [g for g in glyf.glyphs if g.endswith(".vis")])
     fea.standalone = standalone
 

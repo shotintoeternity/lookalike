@@ -20,7 +20,7 @@ concurrency:
   group: devices-${{ github.ref }}-${{ inputs.only }}
   cancel-in-progress: true
 env:
-  RELEASE: v0.6
+  RELEASE: v0.7
   PYTHONUTF8: "1"
 
 jobs:
@@ -49,6 +49,7 @@ jobs:
             dist/cli
             dist/extension-*
             dist/web
+            dist/check.html
             dist/LookalikeS*.ttf
             sources/unicode
 
@@ -172,6 +173,14 @@ jobs:
         run: |
           printf '| Android emulator | | |\n|---|---|---|\n' >> "$GITHUB_STEP_SUMMARY"
           tests/android/run.sh
+      - name: The checking app
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
+        run: |
+          android/build.sh "app/lookalike-android-$(sed -nE 's/^VERSION = "(.*)"$/\1/p' scripts/make_tools.py).apk"
+          tests/android/app.sh app/*.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: android-app, path: app, retention-days: 7 }
       - name: Marks in Chrome
         if: ${{ !cancelled() && steps.start.outcome == 'success' }}
         run: SHOW=40 node tests/engine/open.js android pictures

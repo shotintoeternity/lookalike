@@ -16,7 +16,7 @@ Lookalike makes them visible:
 
 > No mark does not mean safe. A fake address can be made of plain English letters, such as `paypa1.com`, and some fakes are missed.
 
-**Status:** prototype. Fonts 0.6, tools 0.1.3. "Lookalike" is a working name and may change.
+**Status:** prototype. Fonts 0.7, tools 0.1.4. "Lookalike" is a working name and may change.
 
 ## Contents
 
@@ -39,9 +39,10 @@ Lookalike makes them visible:
 | **Fonts** | Lookalike Sans and Lookalike Serif, laid out like Arial and Times New Roman | Reading in Word, a browser or your own website |
 | **Paste checker** (`check.html`) | Names every odd character in the text you paste. Works offline and sends nothing | Checking one suspicious message, or text before it goes to an AI |
 | **Browser extension** | Marks the same things on web pages and in webmail, and checks where links lead | Everyday browsing in Chrome, Edge and Firefox |
+| **Android app** | The paste checker, for text you share or select in any app | Messages and mail on a phone |
 | **Command line** (`lookalike.js`) | Checks files, git changes and lists of domains or user names | Code review, commit checks, watching for copycat domains |
 
-The paste checker, extension and command line share one set of rules. The fonts have their own rules, because a font sees only
+The paste checker, extension, Android app and command line share one set of rules. The fonts have their own rules, because a font sees only
 the letters next to each other and not the whole sentence.
 
 ### Coverage
@@ -66,12 +67,12 @@ Ready-made files are on the [Releases](../../releases) page.
 
 | Download | Contents | Size |
 |---|---|---|
-| `Lookalike-0.6.zip` | Everyday writing systems, regular and bold. Also web fonts, `check.html` and `languages.html` | 15 MB |
-| `Lookalike-0.6-CJK.zip` | Chinese, Japanese and Korean, regular and bold | 69 MB |
-| `Lookalike-0.6-CJK-rare.zip` | Rare Chinese characters, signs that copy common ones, and Seal script | 61 MB |
-| `Lookalike-0.6-Plus.zip` | Other and historical scripts, and hieroglyphs | 20 MB |
+| `Lookalike-0.7.zip` | Everyday writing systems, regular and bold. Also web fonts, `check.html` and `languages.html` | 15 MB |
+| `Lookalike-0.7-CJK.zip` | Chinese, Japanese and Korean, regular and bold | 69 MB |
+| `Lookalike-0.7-CJK-rare.zip` | Rare Chinese characters, signs that copy common ones, and Seal script | 61 MB |
+| `Lookalike-0.7-Plus.zip` | Other and historical scripts, and hieroglyphs | 20 MB |
 
-1. Start with `Lookalike-0.6.zip`. Unpack it and install the four `.ttf` files.
+1. Start with `Lookalike-0.7.zip`. Unpack it and install the four `.ttf` files.
 2. Choose **Lookalike Sans** or **Lookalike Serif** in your app.
 3. Install the other sets only if you read those scripts.
 
@@ -102,15 +103,25 @@ Open `check.html` from the first zip in any current browser and paste some text.
 
 Chrome or Edge 119 or newer:
 
-1. Unpack `lookalike-extension-chrome-0.1.3.zip` into a folder you will keep.
+1. Unpack `lookalike-extension-chrome-0.1.4.zip` into a folder you will keep.
 2. Open `chrome://extensions` or `edge://extensions` and turn on Developer mode.
 3. Choose **Load unpacked** and pick the folder.
 
 Firefox 140 or newer: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick
-`lookalike-extension-firefox-0.1.3.zip`. Firefox removes it when it closes, because Mozilla has not signed it.
+`lookalike-extension-firefox-0.1.4.zip`. Firefox removes it when it closes, because Mozilla has not signed it.
 
 The extension is not in any store yet. It reads the text of every page to check it, makes no network requests and keeps nothing
 about the pages. [More about the extension](extension/README.md).
+
+### Android app
+
+For text in any app on Android 10 or newer: select it and choose **Check for fakes**, or share it to **Lookalike check**. The app is the
+paste checker, so it names every lookalike and hidden character. It asks for no permissions, cannot use the network and keeps nothing.
+
+1. Open `lookalike-android-0.1.4.apk` on the phone. Android asks whether to allow installing from that app.
+2. To update it, remove the old version first. Each build is signed with a new key.
+
+It is not in any store yet.
 
 ### Command line
 
@@ -158,20 +169,25 @@ The fonts miss more because they cannot see a Latin letter inside a Russian word
 |---|---|---|
 | Chrome, Edge | Marked | Shown, except the right-to-left mark |
 | Firefox | Marked | Zero-width space, word joiner, byte order mark and direction controls stay hidden |
-| Safari on Mac and iPhone | Marked | Joiners, variation selectors and tag letters show. Zero-width space, direction controls and most others stay hidden |
+| Safari on Mac and iPhone | Marked | Joiners, blank Korean letters, variation selectors and tag letters show. Zero-width space, direction controls and most others stay hidden |
 | Mac and iPhone apps (Core Text) | Marked | The same as Safari |
 | Chrome on Android | Marked | The same as Chrome on a computer |
 | Other Android apps | Marked, but short real words in Russian, Greek and similar are marked too | Shown, except the left-to-right mark |
 | LibreOffice 24.2 on Linux | Marked, except fullwidth letters. Commas in Thai or Kannada numbers are marked too | Zero-width space, left-to-right mark and direction controls stay hidden |
 | Word on Windows | Marked, except fullwidth letters | Most stay hidden |
-| Other Windows apps (DirectWrite) | Marked | Only joiners and blank Korean letters show |
+| Other Windows apps (DirectWrite) | Marked | Only joiners, blank Korean letters and a few more show |
 | Older Windows apps (GDI) | Real Russian, Greek and Turkish are marked too | Not checked |
 
 Many programs remove some hidden characters before a font sees them, so no font can show them there. The paste checker and
 the command line still find them. Chrome, Edge and Firefox draw the same on Windows, Mac and Linux.
 
+Apple's text engine deletes the zero-width space, word joiner, byte order mark, direction controls and nearly every other control and
+format character except the two joiners and the tag letters. It does so before it reads the font's rules, and leaves
+nothing that a rule can see. This was tested on a Mac with 23 small fonts that tried different ways around it.
+
 Android apps hand the font one word at a time. A real one-letter word such as Russian "а" then looks the same as a fake letter,
 and about 4% of the words in ordinary text get a block: 3% in Russian, 8% in Bulgarian, 10% in Greek. In a browser it is 0.56%.
+No font can avoid that. The [Android app](#android-app) can, because it checks whole lines.
 
 The iPhones were simulators, from iOS 17.5 up, and the Android phone an emulator. Word for Mac was not tested. `tests/device/make.py` builds a
 page that tests the real device it is opened on.
@@ -283,6 +299,9 @@ gh workflow run devices.yml -f only=iphone        # or all, linux, windows, mac,
 
 It takes the fonts from the release named at the top of the file, and everything else from the branch. In a private repository
 every minute comes out of a monthly allowance, and a Mac minute costs about ten times a Linux one.
+
+The Android run also builds the app, tests it and keeps the `.apk` under Artifacts.
+
 ### On Bitrise
 
 `bitrise.yml` runs the Mac and iPhone tests on [Bitrise](https://bitrise.io), where the machines also have older iPhones:
@@ -296,8 +315,8 @@ every minute comes out of a monthly allowance, and a Mac minute costs about ten 
 1. Add a project on Bitrise and connect it with their GitHub app. Choose **Only select repositories** and pick this one.
 2. Open **Workflows**, then the arrow beside "Stored on Bitrise", **Change storage**, **Git repository**, and leave the location empty.
    Bitrise then reads `bitrise.yml` from `main`.
-3. Press **Start build**, set the branch to `main` and pick a workflow. Nothing starts by itself. The free plan runs
-   one build at a time.
+3. A new release starts all three, one after the other, and tests the fonts of that release. To test something else, press
+   **Start build**, set the branch and pick a workflow.
 
 Pictures of every screen are under Artifacts. The Bitrise machines have no Chrome, Edge or Firefox, so those run on GitHub only.
 
@@ -329,6 +348,7 @@ Run both `verify_marks.py` and `check.test.js` after a rule change. Catching mor
 scripts/     builds the fonts, pages and tools. check.js holds the shared rules
 extension/   browser extension source
 cli/         command-line source and the commit hook
+android/     Android app source. `build.sh` needs the Android SDK, so GitHub's machines build it
 tests/       fakes, ordinary text in many languages, and tests for browsers, Windows, Mac, iPhone and Android
 sources/     list of source files with their SHA-256, and their licenses. The fonts are downloaded
 docs/        font notes, a printable handout and pictures

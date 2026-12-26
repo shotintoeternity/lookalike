@@ -109,7 +109,8 @@ class Font:
         for g, c in self.names(text, lang):
             if g.startswith("spoof."):
                 out.add(c)
-            elif g.endswith(".vis"):  # a label can hang on the letter before its character
-                at = text.find(chr(int(g[8:-4], 16)), c)
+            elif g.endswith(".vis"):  # a label can hang on the letter before its character, or after it
+                char = chr(int(g[8:-4], 16))
+                at = c - 1 if text[c] != char and c and text[c - 1] == char else text.find(char, c)
                 out.add(c if at < 0 else at)
         return out

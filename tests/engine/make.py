@@ -30,6 +30,8 @@ def copies(path, out):
 
 def samples():
     out = [(k, parse(s)[0]) for k, _, s in A]
+    # Characters that some engines pass to the font but blank afterwards.
+    out += [(f"n{c:04X}{i}", t.format(chr(c))) for c in (0x3164, 0xFFA0, 0x34F, 0x2065) for i, t in enumerate(("pay{}pal", "{}paypal", "pay{}"))]
     for k, v in texts().items():
         out += [(f"{k}-{i}", t[:160]) for i, t in enumerate(v[:12])]
     return out
