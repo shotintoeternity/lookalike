@@ -182,7 +182,7 @@ jobs:
           mkdir -p classes && javac -nowarn --release 17 -cp "$ANDROID_HOME/platforms/android-$API/android.jar" -d classes tests/engine/Text.java
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/d8" --lib "$ANDROID_HOME/platforms/android-$API/android.jar" --output t.jar classes/*.class
           adb push t.jar build/engine /data/local/tmp/ > /dev/null
-          adb shell CLASSPATH=/data/local/tmp/t.jar app_process / Text /data/local/tmp/engine /data/local/tmp/paint.json
+          adb shell CLASSPATH=/data/local/tmp/t.jar app_process / Text /data/local/tmp/engine /data/local/tmp/paint.json || { adb logcat -d | grep -i "lowmemorykiller\|app_process\|AndroidRuntime\|libc  " | tail -40; exit 1; }
           adb pull /data/local/tmp/paint.json . > /dev/null
           SHOW=40 node tests/engine/report.js "Android apps, Paint" build/engine paint.json
       - name: Marks in Chrome

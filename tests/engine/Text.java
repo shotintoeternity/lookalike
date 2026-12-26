@@ -13,7 +13,7 @@ public class Text {
         try {
             Typeface.class.getDeclaredMethod("loadPreinstalledSystemFontMap").invoke(null);
         } catch (ReflectiveOperationException e) {
-            System.out.println("system fonts: " + e);
+            System.out.println("system fonts: " + (e.getCause() == null ? e : e.getCause()));
         }
         JSONObject data = new JSONObject(new String(Files.readAllBytes(new File(args[0], "data.json").toPath()), "UTF-8"));
         JSONArray fonts = data.getJSONArray("fonts"), samples = data.getJSONArray("samples"), out = new JSONArray();
@@ -35,6 +35,7 @@ public class Text {
                 rows.put(new JSONArray().put(Math.round((pens[1].measureText(t) - plain) / one * 10) / 10.0).put(Math.round((pens[2].measureText(t) - plain) / one * 10) / 10.0));
             }
             out.put(rows);
+            System.out.println(f.getString("name"));
         }
         Files.write(new File(args[1]).toPath(), out.toString().getBytes("UTF-8"));
         System.out.println("measured " + samples.length() + " samples");

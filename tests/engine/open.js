@@ -6,7 +6,7 @@ const fs = require("fs"), http = require("http"), os = require("os"), path = req
 const { report, row } = require("./report.js");
 const [which, pictures] = process.argv.slice(2), root = path.join(__dirname, "../.."), dirs = { device: path.join(root, "build/device"), engine: path.join(root, "build/engine") };
 const data = JSON.parse(fs.readFileSync(path.join(dirs.engine, "data.json"), "utf8")), sleep = ms => new Promise(r => setTimeout(r, ms));
-const WAIT = { ios: 240, android: 240 }[which] || 120, apple = which === "safari" || which === "ios";
+const WAIT = { ios: 240, android: 420 }[which] || 120, apple = which === "safari" || which === "ios";
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "lookalike-open-")), here = process.platform;
 const APPS = { chrome: { win32: "C:/Program Files/Google/Chrome/Application/chrome.exe", darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", linux: "google-chrome" },
   edge: { win32: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", darwin: "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge", linux: "microsoft-edge" },
@@ -16,12 +16,14 @@ const pages = {
   // The page people open on their own device, plus a line that sends its result back.
   "/device/": () => fs.readFileSync(path.join(dirs.device, "index.html"), "utf8") + `<script>{ ${send} const wait = setInterval(() => { const t = document.getElementById("title").textContent; if (t !== "Testing this device") { clearInterval(wait); send({ title: t, code: document.getElementById("code").textContent, rows: [...document.querySelectorAll("#out > div")].map(d => [d.querySelector("dt").textContent, d.querySelector("b").textContent]) }); } }, 200); }</script>`,
   "/engine/": () => `<!doctype html><meta charset=utf-8><title>engine</title><body lang=en>Measuring<script>${fs.readFileSync(path.join(__dirname, "measure.js"), "utf8")}
-    ${send} (async () => { const d = await (await fetch("data.json")).json(); send({ ua: navigator.userAgent, page: await measure(d), canvas: await measure({ ...d, canvas: true }) }); })().catch(e => send({ error: String(e) }));</script>` };
+    ${send} (async () => { const d = await (await fetch("data.json")).json(); const got = { ua: navigator.userAgent, page: [], canvas: [] };
+      for (const f of d.fonts) { got.page.push(...await measure({ ...d, fonts: [f] })); ${which === "android" ? "" : "got.canvas.push(...await measure({ ...d, fonts: [f], canvas: true }));"} } send(got); })().catch(e => send({ error: String(e) }));</script>` };
 const TYPES = { ".html": "text/html", ".json": "application/json", ".woff2": "font/woff2", ".ttf": "font/ttf" };
 let waiting = {}, child;
 const server = http.createServer((q, r) => {
   const url = new URL(q.url, "http://localhost").pathname;
   if (q.method === "POST") { const parts = []; q.on("data", d => parts.push(d)).on("end", () => { r.end(); if (url === `/done/${waiting.name}/`) waiting.done(JSON.parse(Buffer.concat(parts))); }); return; }
+  if (url === `/${waiting.name}/`) waiting.next = Infinity;  // it has the page, so only wait
   if (pages[url]) return r.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(pages[url]());
   const [, dir, name] = url.split("/"), f = dirs[dir] && name && path.join(dirs[dir], path.basename(name));
   if (!f || !fs.existsSync(f)) return r.writeHead(404).end();
@@ -43,15 +45,24 @@ function picture(name) {
   fs.mkdirSync(pictures, { recursive: true }); const f = path.join(pictures, `${which}-${name}.png`);
   try {
     if (which === "ios") run("xcrun", "simctl", "io", "booted", "screenshot", f);
-    else if (which === "android") fs.writeFileSync(f, run("adb", "exec-out", "screencap", "-p"));
+    else if (which === "android") {
+      // Chrome shows new people a tip over the page.
+      const m = String(run("adb", "exec-out", "uiautomator", "dump", "/dev/tty")).match(/text="No thanks"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+      if (m) { run("adb", "shell", "input", "tap", String((+m[1] + +m[3]) >> 1), String((+m[2] + +m[4]) >> 1)); execFileSync("sleep", ["3"]); }
+      fs.writeFileSync(f, run("adb", "exec-out", "screencap", "-p"));
+    }
     else if (here === "darwin") run("screencapture", "-x", f);
   } catch (e) { console.log("no picture:", e.message); }
 }
 async function ask(port, name) {
-  let got; waiting = { name, done: x => got = x };
-  // A phone that has only just started can refuse a page or lose it, so ask again now and then.
-  for (const end = Date.now() + WAIT * 1000, phone = which === "ios" || which === "android"; !got && Date.now() < end;) {
-    if (!phone || !waiting.next || Date.now() > waiting.next) { if (phone || !waiting.next) try { open(`http://localhost:${port}/${name}/`); } catch (e) { if (!phone) throw e; console.log("asking again:", e.message.split("\n")[0]); } waiting.next = Date.now() + 75000; }
+  let got; waiting = { name, next: 0, done: x => got = x };
+  // A phone that has only just started can refuse a page or lose it, so ask again if it never came for the page.
+  const end = Date.now() + WAIT * 1000, phone = which === "ios" || which === "android";
+  while (!got && Date.now() < end) {
+    if (Date.now() > waiting.next) {
+      try { open(`http://localhost:${port}/${name}/`); } catch (e) { if (!phone) throw e; console.log("asking again:", e.message.split("\n")[0]); }
+      waiting.next = phone ? Date.now() + 75000 : Infinity;
+    }
     await sleep(200);
   }
   if (!got) { picture(`${name}-stuck`); throw new Error(`${which}: the ${name} page sent nothing in ${WAIT} seconds`); }
@@ -68,8 +79,8 @@ server.listen(0, async () => {
     const e = await ask(port, "engine"); console.log(e.ua);
     // Safari measures a page word by word but draws whole lines, so its canvas counts.
     fine = d.title === "The font works on this device" & report(which, data, apple ? e.canvas : e.page);
-    console.log("\nThe other way of measuring, for comparison only:"); delete process.env.GITHUB_STEP_SUMMARY;
-    report(`${which} ${apple ? "page" : "canvas"}`, data, apple ? e.page : e.canvas);
+    if (e.canvas.length) { console.log("\nThe other way of measuring, for comparison only:"); delete process.env.GITHUB_STEP_SUMMARY;
+    report(`${which} ${apple ? "page" : "canvas"}`, data, apple ? e.page : e.canvas); }
   } catch (e) { console.error(String(e)); }
   if (child) { child.kill(); await sleep(1000); }
   try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 }); } catch {}
