@@ -2,6 +2,8 @@
 
 **Fonts and tools that show fake letters and hidden characters.**
 
+Created by [@jvanschaack](https://github.com/jvanschaack), who built the fonts and every tool here.
+
 ![An email in which five fake letters stand out as red blocks and a hidden message is written out](docs/images/lookalike-share-card.png)
 
 `paypal.com` and `pаypal.com` look the same. In the second one, the first "a" is a Russian letter, so it is a different address.
@@ -359,6 +361,13 @@ An [infographic](docs/images/lookalike-infographic.png), a [longer picture](docs
 [one-page handout](docs/handout.pdf) explain the project to people who do not write code.
 
 ## License and credits
+
+[@jvanschaack](https://github.com/jvanschaack) designed and built Lookalike: the fonts, the rules that mark fakes, the paste checker, the browser
+extension, the Android app, the command line tool and the tests. [@shotintoeternity](https://github.com/shotintoeternity) had the idea of a font that covers
+all of Unicode and shows fakes, and maintains the project.
+
+**Related project:** [Symbology](https://github.com/jvanschaack/symbology), a font for every sign people have used to communicate. It grew from Lookalike's
+build, and it doesn't mark fakes.
 
 - **Fonts:** [SIL Open Font License 1.1](https://openfontlicense.org). You may use, change and share them, but not sell them on
   their own. The license files in `dist/` carry every source font's copyright notice.
