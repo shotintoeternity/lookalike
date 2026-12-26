@@ -68,7 +68,7 @@ shows fakes, and maintains the project.
 
 The fonts are made from other people's open fonts, [listed in the guide](docs/guide.md#license-and-credits). Their authors did not make or endorse Lookalike.
 
-**Related project:** [Symbology](https://github.com/jvanschaack/symbology), a font for every sign people have used to communicate. It doesn't mark fakes.
+**Related project:** [Symbology](https://github.com/shotintoeternity/symbology), a font for every sign people have used to communicate. It doesn't mark fakes.
 
 ## License
 
