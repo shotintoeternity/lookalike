@@ -23,7 +23,7 @@ let waiting = {}, child;
 const server = http.createServer((q, r) => {
   const url = new URL(q.url, "http://localhost").pathname;
   if (q.method === "POST") { const parts = []; q.on("data", d => parts.push(d)).on("end", () => { r.end(); if (url === `/done/${waiting.name}/`) waiting.done(JSON.parse(Buffer.concat(parts))); }); return; }
-  if (url === `/${waiting.name}/`) waiting.next = Infinity;  // it has the page, so only wait
+  if (url === `/${waiting.name}/`) { waiting.next = which === "ios" ? Date.now() + 100000 : Infinity; waiting.came = true; }  // it has the page, so wait; an iPhone can still lose it
   if (pages[url]) return r.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(pages[url]());
   const [, dir, name] = url.split("/"), f = dirs[dir] && name && path.join(dirs[dir], path.basename(name));
   if (!f || !fs.existsSync(f)) return r.writeHead(404).end();
@@ -48,8 +48,8 @@ function picture(name) {
       const shot = (to, ...screen) => execFileSync("xcrun", ["simctl", "io", "booted", "screenshot", ...screen, to], { stdio: "pipe", timeout: 90000 });
       try { shot(f); } catch (e) {
         // A phone that folds has two screens, and simctl lists them instead of choosing one.
-        const screens = [...String(e.stderr).matchAll(/--display (\d+)/g)]; if (!screens.length) throw e;
-        for (const [, n] of screens) shot(f.replace(".png", `-screen${n}.png`), "--display", n);
+        const screens = [...String(e.stderr).matchAll(/--display[= ](\d+)/g)]; if (!screens.length) throw e;
+        for (const [, n] of screens) shot(f.replace(".png", `-screen${n}.png`), `--display=${n}`);
       }
     }
     else if (which === "android") {
@@ -67,6 +67,7 @@ async function ask(port, name) {
   const end = Date.now() + WAIT * 1000, phone = which === "ios" || which === "android";
   while (!got && Date.now() < end) {
     if (Date.now() > waiting.next) {
+      if (waiting.came) console.log("the page came but sent nothing, asking again");
       try { open(`http://localhost:${port}/${name}/`); } catch (e) { if (!phone) throw e; console.log("asking again:", e.message.split("\n")[0]); }
       waiting.next = phone ? Date.now() + 75000 : Infinity;
     }
