@@ -20,6 +20,8 @@ adb shell am start -W -n $app/.Test
 for ((i = 0; i < 90; i++)); do
   if adb exec-out run-as $app cat files/result.json > $out/result.json 2> /dev/null && grep -q '^\[' $out/result.json; then break; fi
   sleep 2
+  # The emulator's own system sometimes crashes and takes the app with it. Start it again then.
+  if ((i % 15 == 14)) && ! adb shell pidof $app > /dev/null; then echo "The app is gone. Starting it again."; adb shell am start -W -n $app/.Test || true; fi
 done
 adb exec-out screencap -p > pictures/android-app.png
 head -c 300 $out/result.json; echo
