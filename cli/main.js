@@ -100,12 +100,13 @@ function git(args) {
   }
 }
 
+const real = fs.realpathSync.native;  // the plain one keeps short Windows names such as RUNNER~1, and git answers with the long ones
 // Changed files with the numbers of their added lines, and the text they will have.
 function* changed(o) {
   const root = git(["rev-parse", "--show-toplevel"]).toString().replace(/\r?\n$/, "");
   const range = o.staged ? ["--cached"] : [o.diff], nothing = /^0+$/;
   const common = ["-C", root, "-c", "core.quotePath=false", "diff", ...range, "--no-renames", "--no-ext-diff", "--no-textconv", "--no-color", "--inter-hunk-context=0", "--ignore-submodules=all", "--diff-filter=AMT"];
-  const limit = o.paths.length ? ["--", ...o.paths.map(p => path.relative(fs.realpathSync(root), path.resolve(fs.realpathSync("."), p)).replace(/\\/g, "/") || ".")] : ["--"];
+  const limit = o.paths.length ? ["--", ...o.paths.map(p => path.relative(real(root), path.resolve(real("."), p)).replace(/\\/g, "/") || ".")] : ["--"];
   const raw = git([...common, "--raw", "--no-abbrev", "-z", ...limit]).toString().split("\0"), items = [];
   for (let i = 0; i + 1 < raw.length; i += 2) {
     const m = raw[i].match(/^:\d+ (\d+) [0-9a-f]+ ([0-9a-f]+) [AMT]$/);

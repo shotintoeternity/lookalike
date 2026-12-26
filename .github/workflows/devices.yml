@@ -144,6 +144,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: prepared }
       - name: Start an iPhone
+        id: start
         run: |
           id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; r=[(tuple(map(int,k.split("iOS-")[1].split("-"))),x["udid"],x["name"]) for k,v in d.items() if "iOS-" in k for x in v if x["name"].startswith("iPhone")]; b=max(r); print(b, file=sys.stderr); print(b[1])')
           xcrun simctl boot "$id"
@@ -155,7 +156,7 @@ jobs:
           xcrun simctl spawn booted "$PWD/coretext" "$PWD/build/engine" "$PWD/coretext.json"
           SHOW=40 node tests/engine/report.js "iPhone apps, Core Text" build/engine coretext.json
       - name: Marks in Safari
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
         run: SHOW=40 node tests/engine/open.js ios pictures
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
@@ -173,6 +174,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: prepared }
       - name: Start an Android phone
+        id: start
         run: tests/ci/android.sh
       - name: Marks in Android apps (Paint)
         run: |
@@ -184,7 +186,7 @@ jobs:
           adb pull /data/local/tmp/paint.json . > /dev/null
           SHOW=40 node tests/engine/report.js "Android apps, Paint" build/engine paint.json
       - name: Marks in Chrome
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
         run: SHOW=40 node tests/engine/open.js android pictures
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

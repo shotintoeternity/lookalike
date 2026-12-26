@@ -70,6 +70,8 @@ assert.deepEqual(r.json.findings.map(f => [f.file, f.text, f.places[0].line, f.p
   git("commit", "-qm", "2"); put("src/bad.js", "changed\n"); assert.equal(run(["--staged"]).code, 0);
   assert.equal(run(["--diff", "HEAD~1..HEAD", "--format=json"]).json.findings.length, 2); assert.equal(run(["--diff", "HEAD~1..HEAD", "src", "--format=json"]).json.findings.length, 1); assert.equal(run(["--diff", "HEAD"]).code, 0);
   assert.equal(run(["--diff", "nothing"]).code, 2); assert.equal(run(["--diff", "--output=x"]).code, 2);
+  // The same folder by its short Windows name, such as RUNNER~1.
+  if (process.platform === "win32") { const short = spawnSync("cmd", ["/d", "/c", `for %I in ("${dir}") do @echo %~sI`], { encoding: "utf8", windowsVerbatimArguments: true }).stdout.trim(); assert(short.includes("~"), short); assert.match(spawnSync(process.execPath, [bin, "--diff", "HEAD~1..HEAD", "src"], { cwd: short, encoding: "utf8" }).stdout, /1 thing to look at/m); }
   const inside = spawnSync(process.execPath, [bin, "--diff", "HEAD~1..HEAD", "."], { cwd: path.join(dir, "src"), encoding: "utf8" }); assert.match(inside.stdout, /^1 thing to look at/m);
   // A git.exe in the folder under check must not run.
   if (process.platform === "win32") { fs.copyFileSync(process.execPath, path.join(dir, "git.exe")); put("rev-parse", "require('fs').writeFileSync('planted', '')"); const env = { ...process.env }; delete env.NoDefaultCurrentDirectoryInExePath;

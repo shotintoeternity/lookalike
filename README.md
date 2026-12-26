@@ -16,7 +16,7 @@ Lookalike makes them visible:
 
 > No mark does not mean safe. A fake address can be made of plain English letters, such as `paypa1.com`, and some fakes are missed.
 
-**Status:** prototype. Fonts 0.6, tools 0.1.2. "Lookalike" is a working name and may change.
+**Status:** prototype. Fonts 0.6, tools 0.1.3. "Lookalike" is a working name and may change.
 
 ## Contents
 
@@ -102,12 +102,12 @@ Open `check.html` from the first zip in any current browser and paste some text.
 
 Chrome or Edge 119 or newer:
 
-1. Unpack `lookalike-extension-chrome-0.1.2.zip` into a folder you will keep.
+1. Unpack `lookalike-extension-chrome-0.1.3.zip` into a folder you will keep.
 2. Open `chrome://extensions` or `edge://extensions` and turn on Developer mode.
 3. Choose **Load unpacked** and pick the folder.
 
 Firefox 140 or newer: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick
-`lookalike-extension-firefox-0.1.2.zip`. Firefox removes it when it closes, because Mozilla has not signed it.
+`lookalike-extension-firefox-0.1.3.zip`. Firefox removes it when it closes, because Mozilla has not signed it.
 
 The extension is not in any store yet. It reads the text of every page to check it, makes no network requests and keeps nothing
 about the pages. [More about the extension](extension/README.md).
