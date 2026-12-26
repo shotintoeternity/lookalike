@@ -45,7 +45,7 @@ function picture(name) {
   fs.mkdirSync(pictures, { recursive: true }); const f = path.join(pictures, `${which}-${name}.png`);
   try {
     if (which === "ios") {
-      const shot = (to, ...screen) => run("xcrun", "simctl", "io", "booted", "screenshot", ...screen, to);
+      const shot = (to, ...screen) => execFileSync("xcrun", ["simctl", "io", "booted", "screenshot", ...screen, to], { stdio: "pipe", timeout: 90000 });
       try { shot(f); } catch (e) {
         // A phone that folds has two screens, and simctl lists them instead of choosing one.
         const screens = [...String(e.stderr).matchAll(/--display (\d+)/g)]; if (!screens.length) throw e;
