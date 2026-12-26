@@ -511,8 +511,9 @@ def apply_marks(font, family, main=None):
         standalone += "lookup SELECTOR { " + " ".join(f"sub {a} by {b} hidden.blank;" for a, b in selectors.items()) + " } SELECTOR;\n"
     else:
         selectors = {}
-    # Safari and Windows blank some of these after the rules ran, or ran apart from the letter's.
-    hang = {g: swaps[g][0] for g in ("hidden.u034F", "hidden.u3164", "hidden.uFFA0", "hidden.u2065") if g in swaps} if letters else {}
+    # Windows blanks the first of these after the rules ran, and Safari the second. Both also blank the Korean ones or
+    # shape them apart from Latin letters, so nothing helps there.
+    hang = {g: swaps[g][0] for g in ("hidden.u034F", "hidden.u2065") if g in swaps} if letters else {}
     if hang:
         sides["near"] = [*(cmap[c] for c in cmap if 32 <= c < 127), *own]
         for g, visible in hang.items():

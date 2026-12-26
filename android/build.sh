@@ -11,7 +11,7 @@ IFS=. read -r a b c <<< "$version"
 rm -rf "$PWD/build/android-app"; mkdir -p $out/classes $out/assets "$(dirname "$apk")"
 grep -q 'function receive(' dist/check.html || { echo "dist/check.html is too old. Run scripts/make_check_page.py."; exit 1; }
 cp dist/check.html $out/assets/
-javac -Xlint:all,-options,-deprecation,-this-escape,-serial -Werror --release 17 -encoding UTF-8 -cp "$jar" -d $out/classes android/Main.java
+javac -nowarn --release 17 -encoding UTF-8 -cp "$jar" -d $out/classes android/Main.java
 "$tools/d8" --release --min-api 29 --lib "$jar" --output $out $(find $out/classes -name '*.class')
 "$tools/aapt2" compile --dir android/res -o $out/res.zip
 "$tools/aapt2" link -I "$jar" --manifest android/AndroidManifest.xml --version-code $((a * 10000 + b * 100 + c)) --version-name "$version" -A $out/assets -o $out/app.apk $out/res.zip

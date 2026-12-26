@@ -33,13 +33,13 @@ that have a shape (98.7%). Most of the rest is emoji. `coverage.md` has the deta
 |---|---|---|
 | Chrome, Edge | Marked | Shown, except the right-to-left mark |
 | Firefox | Marked | Zero-width space, word joiner, byte order mark and direction controls stay hidden |
-| Safari on Mac and iPhone | Marked | Joiners, blank Korean letters, variation selectors and tag letters show. Zero-width space, direction controls and most others stay hidden |
-| Mac and iPhone apps (Core Text) | Marked | The same as Safari |
+| Safari on Mac and iPhone | Marked | Joiners, variation selectors and tag letters show. Zero-width space, direction controls and most others stay hidden |
+| Mac and iPhone apps (Core Text) | Marked | The same as Safari, and blank Korean letters |
 | Chrome on Android | Marked | The same as Chrome on a computer |
 | Other Android apps | Marked, but short real words in Russian, Greek and similar are marked too | Shown, except the left-to-right mark |
 | LibreOffice 24.2 on Linux | Marked, except fullwidth letters. Commas in Thai or Kannada numbers are marked too | Zero-width space, left-to-right mark and direction controls stay hidden |
 | Word on Windows | Marked, except fullwidth letters | Most stay hidden |
-| Other Windows apps (DirectWrite) | Marked | Only joiners, blank Korean letters and a few more show |
+| Other Windows apps (DirectWrite) | Marked | Only joiners, the grapheme joiner and blank Korean letters show |
 | Old Windows text drawing (GDI), Pillow without raqm | Real Russian, Greek and Turkish are marked too | Not checked |
 
 Many programs remove those characters before a font sees them, so no font can show them.

@@ -166,6 +166,9 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: prepared }
+      - name: Build the checking app
+        run: |
+          android/build.sh "app/lookalike-android-$(sed -nE 's/^VERSION = "(.*)"$/\1/p' scripts/make_tools.py).apk"
       - name: Start an Android phone
         id: start
         run: tests/ci/android.sh
@@ -173,11 +176,9 @@ jobs:
         run: |
           printf '| Android emulator | | |\n|---|---|---|\n' >> "$GITHUB_STEP_SUMMARY"
           tests/android/run.sh
-      - name: The checking app
+      - name: Try the checking app
         if: ${{ !cancelled() && steps.start.outcome == 'success' }}
-        run: |
-          android/build.sh "app/lookalike-android-$(sed -nE 's/^VERSION = "(.*)"$/\1/p' scripts/make_tools.py).apk"
-          tests/android/app.sh app/*.apk
+        run: tests/android/app.sh app/*.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with: { name: android-app, path: app, retention-days: 7 }

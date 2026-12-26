@@ -262,8 +262,8 @@ def late(fea, shown):
 
 def hidden(fea, swaps, zwsp, joiners, selectors, basic, sides, every, lone, hang):
     """Labels. swaps: stand-in -> [glyphs shown]. Engines drop these characters unless a rule replaces them."""
-    # Where a letter is beside it, the label hangs on the letter, because Safari blanks some characters even after a rule
-    # replaced them. The letter before gets it, or else the letter after.
+    # Where a letter is beside it, the label hangs on the letter, because some engines blank a character even after a rule
+    # replaced it. The letter before gets it, or else the letter after.
     if hang:
         NEAR = fea.cls(sides["near"])
         fea.lookup("all", [f"sub {NEAR}' lookup AFTER_{g} {g};" for g in hang], marks=False)
