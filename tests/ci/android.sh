@@ -27,7 +27,7 @@ for p in com.google.android.apps.wellbeing com.google.android.googlequicksearchb
   adb shell pm disable-user --user 0 $p > /dev/null 2>&1 || true
 done
 # A phone that has only just started is busy for minutes, and then stops programs that take long.
-for ((i = 0; i < 30; i++)); do
+for ((i = 0; i < 15; i++)); do
   load=$(adb shell cat /proc/loadavg | cut -d. -f1); [ "$load" -lt 4 ] && break; sleep 8
 done
 echo "load $load after $((i * 8)) seconds"

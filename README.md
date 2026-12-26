@@ -158,16 +158,23 @@ The fonts miss more because they cannot see a Latin letter inside a Russian word
 |---|---|---|
 | Chrome, Edge | Marked | Shown, except the right-to-left mark |
 | Firefox | Marked | Zero-width space, word joiner, byte order mark and direction controls stay hidden |
-| Safari's engine (WebKit) on Linux | Marked | Zero-width space, left-to-right mark, direction controls and variation selectors stay hidden |
+| Safari on Mac and iPhone | Marked | Joiners, variation selectors and tag letters show. Zero-width space, direction controls and most others stay hidden |
+| Mac and iPhone apps (Core Text) | Marked | The same as Safari |
+| Chrome on Android | Marked | The same as Chrome on a computer |
+| Other Android apps | Marked, but short real words in Russian, Greek and similar are marked too | Shown, except the left-to-right mark |
 | LibreOffice 24.2 on Linux | Marked, except fullwidth letters. Commas in Thai or Kannada numbers are marked too | Zero-width space, left-to-right mark and direction controls stay hidden |
 | Word on Windows | Marked, except fullwidth letters | Most stay hidden |
 | Other Windows apps (DirectWrite) | Marked | Only joiners and blank Korean letters show |
 | Older Windows apps (GDI) | Real Russian, Greek and Turkish are marked too | Not checked |
 
 Many programs remove some hidden characters before a font sees them, so no font can show them there. The paste checker and
-the command line still find them. Chromium and Firefox draw the same on Linux.
-Not tested: macOS, iOS and Android. The WebKit result is a good sign for Safari, but Apple's own text engine may differ.
-`tests/device/make.py` builds a page that tests the device it is opened on.
+the command line still find them. Chrome, Edge and Firefox draw the same on Windows, Mac and Linux.
+
+Android apps hand the font one word at a time. A real one-letter word such as Russian "а" then looks the same as a fake letter,
+and about 4% of the words in ordinary text get a block: 3% in Russian, 8% in Bulgarian, 10% in Greek. In a browser it is 0.56%.
+
+The iPhone was a simulator and the Android phone an emulator. Word for Mac was not tested. `tests/device/make.py` builds a
+page that tests the real device it is opened on.
 
 ## Known limits
 
@@ -184,7 +191,7 @@ These matter most. The full list is in [docs/fonts.md](docs/fonts.md#known-gaps)
 
 **Marked by mistake**
 
-- Single-letter Russian words next to a Latin name, as in "iPhone у Саши".
+- Single-letter Russian words next to a Latin name, as in "iPhone у Саши", and most of them in Android apps.
 - Turkish and related languages, when the app does not set the language.
 - Codes that mix Cyrillic letters and digits, such as А123ВС77.
 - Rare Chinese characters used in some real names.
@@ -265,6 +272,24 @@ node tests/fresh/score.js -v
 cd tests\dwrite && cl /EHsc /std:c++17 /O2 dw.cpp
 ```
 
+### On GitHub's machines
+
+The workflow in `.github/workflows/devices.yml` runs these tests on Windows, Linux, a Mac, an iPhone simulator and an Android
+emulator. Start it by hand: Actions, Device tests, Run workflow. The result is a table on the page of the run.
+
+```powershell
+gh workflow run devices.yml -f only=iphone        # or all, linux, windows, mac, android
+```
+
+It takes the fonts from the release named at the top of the file, and everything else from the branch. In a private repository
+every minute comes out of a monthly allowance, and a Mac minute costs about ten times a Linux one.
+`tests/engine/open.js` is the part that opens a browser, and it runs on your own computer too:
+
+```powershell
+.venv/Scripts/python tests/device/make.py; .venv/Scripts/python tests/engine/make.py build/engine
+node tests/engine/open.js edge                    # or chrome, firefox, safari, ios, android
+```
+
 ## Change it
 
 | To do this | Edit this |
@@ -284,7 +309,7 @@ Run both `verify_marks.py` and `check.test.js` after a rule change. Catching mor
 scripts/     builds the fonts, pages and tools. check.js holds the shared rules
 extension/   browser extension source
 cli/         command-line source and the commit hook
-tests/       fakes, ordinary text in many languages, browser and Windows tests
+tests/       fakes, ordinary text in many languages, and tests for browsers, Windows, Mac, iPhone and Android
 sources/     list of source files with their SHA-256, and their licenses. The fonts are downloaded
 docs/        font notes, a printable handout and pictures
 dist/        coverage reports and font licenses. The built files are on the Releases page

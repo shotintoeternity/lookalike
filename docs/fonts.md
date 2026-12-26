@@ -32,14 +32,17 @@ that have a shape (98.7%). Most of the rest is emoji. `coverage.md` has the deta
 |---|---|---|
 | Chrome, Edge | Marked | Shown, except the right-to-left mark |
 | Firefox | Marked | Zero-width space, word joiner, byte order mark and direction controls stay hidden |
-| Safari's engine (WebKit) on Linux | Marked | Zero-width space, left-to-right mark, direction controls and variation selectors stay hidden |
+| Safari on Mac and iPhone | Marked | Joiners, variation selectors and tag letters show. Zero-width space, direction controls and most others stay hidden |
+| Mac and iPhone apps (Core Text) | Marked | The same as Safari |
+| Chrome on Android | Marked | The same as Chrome on a computer |
+| Other Android apps | Marked, but short real words in Russian, Greek and similar are marked too | Shown, except the left-to-right mark |
 | LibreOffice 24.2 on Linux | Marked, except fullwidth letters. Commas in Thai or Kannada numbers are marked too | Zero-width space, left-to-right mark and direction controls stay hidden |
 | Word on Windows | Marked, except fullwidth letters | Most stay hidden |
 | Other Windows apps (DirectWrite) | Marked | Only joiners and blank Korean letters show |
 | Old Windows text drawing (GDI), Pillow without raqm | Real Russian, Greek and Turkish are marked too | Not checked |
 
 Many programs remove those characters before a font sees them, so no font can show them.
-Use `check.html` there. Not tested: macOS, iOS and Android.
+Use `check.html` there. The iPhone was a simulator and the Android phone an emulator. Word for Mac was not tested.
 
 ## Test results for 0.6
 
@@ -47,7 +50,7 @@ Use `check.html` there. Not tested: macOS, iOS and Android.
 - 0.56% of words in ordinary text are marked by mistake: 0.17% in Russian, 0.25% in Greek, none in
   Vietnamese, French or Yoruba. Turkish is 7.75% when the app does not say the text is Turkish, and none when it does.
 - `check.html` reports 188 of the 194 spoofs, 18 of them only as a note. It raises an alert on 2.1% of ordinary paragraphs.
-- The extension was tested in Chrome 159, Edge 159 and Firefox 162 on Windows, and in Chromium 153 and Firefox 155 on Linux. It uses the same rules as `check.html`.
+- The extension was tested in Chrome 159, Edge 159 and Firefox 162 on Windows and Mac, and in Chrome and Firefox on Linux. It uses the same rules as `check.html`.
 - The command-line checker read 13,370 files of installed web packages in 23 seconds. 41 of them had something to report. Most hold a real hidden or odd character on purpose, and one is a real mistake: a Latin e in a Russian word.
 - All 11,328 Seal characters and 5,067 hieroglyphs were compared with the pictures in the official Unicode charts by a program, and the weakest matches by eye. None was the wrong character.
 - The spoofs and samples were also used to tune the rules, so new text is a fairer test. Of 210 fakes by AI writers who had not seen the rules, the fonts mark 152 and `check.html` reports 196, 19 of them only as a note. In 119 honest but tricky texts, the fonts mark something in 11 and `check.html` raises an alert in 2.
@@ -64,11 +67,12 @@ Not marked:
 - Most Seal characters. 261 that kept a modern shape, such as 王 and 工, are marked, also in real Seal text. The rest are plain, because they look thin and ancient beside modern text.
 - Duplicates and rare variants in the main CJK file, such as U+F900 to U+FAFF and 𡈼 for 壬, because names and real text use them. `check.html` notes them.
 - Characters from one everyday script that match another, such as katakana エ for 工 and ロ for 口, or 工 for a capital I. `check.html` misses these too. It does report 丨 and ㅣ used as an l.
-- Malayalam ഠ and Oriya ଠ used as an o, and the Hebrew mark ׃ used as a colon (https׃//), in Windows apps. `check.html` reports them.
+- Malayalam ഠ and Oriya ଠ used as an o, and the Hebrew mark ׃ used as a colon (https׃//), in Windows apps. Browsers and Apple's apps miss the colon too. `check.html` reports them.
 
 Marked by mistake:
 
 - One-letter words next to a Latin name, as in "iPhone у Саши".
+- Short words made only of copying letters, such as Russian "а" and Greek "και", in Android apps. They hand the font one word at a time, and 4.1% of the words in ordinary text are then marked. Chrome on Android is not affected.
 - Ossetian typed with a Latin æ (18% of words) and Chuvash with ă ĕ ç.
 - Turkish, Azerbaijani, Gagauz and Crimean Tatar ı, unless the app sets the language.
 - Codes such as СО2 and А123ВС77 in Cyrillic, Greek letters used as symbols, and some phonetic spelling.

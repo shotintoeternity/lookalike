@@ -3,6 +3,8 @@
 const fs = require("fs"), path = require("path");
 // Some engines cut text up differently, and many remove some hidden characters before the font sees them.
 const PASS = { "fakes marked": .95, "real text left clean": .95, "hidden characters shown": .3 };
+// Android apps give the font one word at a time, so a real word such as Russian "а" looks like a fake. No font can tell.
+if (process.env.BY_WORD) Object.assign(PASS, { "fakes marked": .85, "real text left clean": .7 });
 
 // A line in the log, and a row in the summary of a run on GitHub.
 function row(name, what, good, all) {
